@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family Tree Builder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2f6b3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Tree">
 <meta name="description" content="Buat silsilah keluarga sendiri: foto, nama, posisi, beberapa keluarga, banyak tema, unduh PDF.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
 <!-- Font tema anak (butuh internet; tanpa internet otomatis memakai font bawaan perangkat) -->
@@ -56,7 +61,7 @@ body[data-theme="rally"] header{background:linear-gradient(112deg,transparent 0 
 body[data-theme="barbie"] header{background:radial-gradient(#ffffffcc 1.6px,transparent 2.6px) 0 0/44px 38px,radial-gradient(#ffffff80 3px,transparent 4px) 22px 19px/66px 54px,linear-gradient(180deg,var(--head1),var(--head2))}
 body[data-theme="stroberi"] .card{border-width:3px;border-radius:22px 22px 34px 34px}
 body[data-theme="rally"] .card{border-width:3px;border-radius:10px;border-top:10px solid var(--accent);padding-top:8px}
-body[data-theme="proyek"] .card{border-width:4px;border-radius:6px;background:repeating-linear-gradient(135deg,#1f1a0a 0 9px,#ffc400 9px 18px) top/100% 11px no-repeat,var(--card)}
+body[data-theme="proyek"] .card{border-width:4px;border-radius:6px;padding-top:15px;background:repeating-linear-gradient(135deg,#1f1a0a 0 9px,#ffc400 9px 18px) top/100% 11px no-repeat,var(--card)}
 body[data-theme="barbie"] .card{border-width:3px;border-radius:28px;box-shadow:0 0 0 4px #ffffff,0 6px 16px #e0218a55}
 
 /* bentuk kotak khas tiap tema */
@@ -98,32 +103,32 @@ button,select,.field input{font-family:inherit;font-size:13px}
 
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;background-image:radial-gradient(var(--dot) 1.4px,transparent 1.4px);background-size:24px 24px}
 #stage.panning{cursor:grabbing}
-#stickers{position:absolute;inset:0;opacity:.4;pointer-events:none;background-repeat:repeat;background-size:600px 600px}
+#stickers{position:absolute;inset:0;opacity:.18;pointer-events:none;background-repeat:repeat;background-size:600px 600px}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #lines{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 #lines path{fill:none;stroke:var(--line);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 #lines path.dashed{stroke-dasharray:6 6}
 #lines circle{fill:var(--accent)}
 
-.card{position:absolute;width:170px;height:200px;background:var(--card);border:2px solid var(--border);border-radius:14px;box-shadow:0 4px 14px #0000001f;display:flex;flex-direction:column;align-items:center;padding:14px 10px 10px;cursor:pointer;user-select:none;text-align:center}
+.card{position:absolute;width:184px;min-height:262px;background:var(--card);border:2px solid var(--border);border-radius:14px;box-shadow:0 4px 14px #0000001f;display:flex;flex-direction:column;align-items:center;padding:10px 10px 12px;cursor:pointer;user-select:none;text-align:center}
 .card.selected{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 28%,transparent);z-index:3}
 .card.dragging{opacity:.85;z-index:10;cursor:grabbing}
-.avatar{width:92px;height:92px;flex:none;border-radius:50%;border:3px solid var(--accent);background:var(--bg) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:var(--muted)}
-.name,.role,.years{width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.name{font-weight:700;font-size:15px;margin-top:9px}
+.avatar{width:100%;aspect-ratio:1;flex:none;border-radius:18px;border:3px solid var(--accent);background:var(--bg) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:var(--muted)}
+.name,.role,.years{width:100%;flex:none;overflow-wrap:anywhere}
+.name{font-weight:700;font-size:15px;line-height:20px;margin-top:9px}
 body .card .name.empty{font-family:var(--font);font-size:13px;font-weight:400;font-style:italic;color:var(--muted);letter-spacing:0}
 .role{margin-top:5px}
-.role span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top;background:var(--accent);color:var(--on-accent);border-radius:20px;padding:2px 10px;font-size:12px}
-.years{font-size:11px;color:var(--muted);margin-top:5px}
+.role span{display:inline-block;max-width:100%;vertical-align:top;background:var(--accent);color:var(--on-accent);border-radius:12px;padding:2px 10px;font-size:12px;line-height:16px}
+.years{font-size:11px;line-height:15px;color:var(--muted);margin-top:5px}
 
 .add,.mini{position:absolute;display:none;border-radius:50%;border:2px solid var(--panel);cursor:pointer;align-items:center;justify-content:center;box-shadow:0 2px 8px #0004}
 .card.selected .add,.card.selected .mini{display:flex}
 .add{width:32px;height:32px;background:var(--accent);color:var(--on-accent);font-size:22px;line-height:1}
 .add:hover{transform:scale(1.15)}
-.add.up{top:-18px;left:67px}
-.add.down{bottom:-18px;left:67px}
-.add.left{left:-18px;top:82px}
-.add.right{right:-18px;top:82px}
+.add.up{top:-18px;left:calc(50% - 16px)}
+.add.down{bottom:-18px;left:calc(50% - 16px)}
+.add.left{left:-18px;top:calc(50% - 16px)}
+.add.right{right:-18px;top:calc(50% - 16px)}
 .mini{width:28px;height:28px;top:6px;background:var(--panel);color:var(--text);border-color:var(--border);font-size:13px}
 .mini.edit{left:6px}
 .mini.del{right:6px}
@@ -137,11 +142,25 @@ body .card .name.empty{font-family:var(--font);font-size:13px;font-weight:400;fo
 .modal{background:var(--panel);color:var(--text);border:2px solid var(--border);border-radius:16px;width:min(100%,380px);max-height:100%;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
 .modal h2{font-size:18px;text-align:center}
 .photo-row{display:flex;flex-direction:column;align-items:center;gap:8px}
-.photo-row .avatar{cursor:pointer}
+.photo-row .avatar{width:150px;height:150px;cursor:pointer}
+.photo-row>div:last-child{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#cropOverlay{z-index:25}
+#cropStage{position:relative;align-self:center;width:min(100%,320px,52vh);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000}
+#cropCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+#cropCanvas:active{cursor:grabbing}
+#cropCanvas:focus-visible{box-shadow:inset 0 0 0 3px var(--accent)}
+#cropGuide{position:absolute;left:24%;top:13%;width:52%;height:66%;border:2px dashed #ffffffd9;border-radius:50%;box-shadow:0 0 0 999px #00000040,0 0 3px #000;pointer-events:none}
+#cropGuide[hidden]{display:none}
+.zoomrow{display:flex;gap:8px;align-items:center}
+.zoomrow .btn{width:40px;height:36px;padding:0;font-size:18px;flex:none}
+.zoomrow input{flex:1;min-width:0;accent-color:var(--accent);height:30px}
+.croptools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.croptools .btn{padding:7px 4px;font-size:12px}
+.croptools .btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 #dummyField[hidden]{display:none}
 #dummyList{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .dummy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-family:inherit;font-size:10px;cursor:pointer;min-width:0;white-space:nowrap}
-.dummy i{width:40px;height:40px;border-radius:50%;background:center/cover no-repeat}
+.dummy i{width:44px;height:44px;border-radius:10px;background:center/cover no-repeat}
 .dummy[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);font-weight:700}
 .field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .field input,.field select,select.btn{padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text)}
@@ -169,7 +188,7 @@ body .card .name.empty{font-family:var(--font);font-size:13px;font-weight:400;fo
 .choice:disabled{cursor:progress}
 #familyList{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto;padding:2px}
 .family-row{display:flex;gap:5px}
-.family-row .btn{flex:none;width:42px;padding:0}
+.family-row .btn{flex:none;width:38px;padding:0}
 .family-row .family-open{flex:1;width:auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 12px}
 .family-open b,.family-open small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .family-open small{color:var(--muted);font-size:11px}
@@ -178,6 +197,28 @@ body .card .name.empty{font-family:var(--font);font-size:13px;font-weight:400;fo
 #newFamilyForm{display:flex;gap:6px}
 #newFamilyForm input{flex:1;min-width:0;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;font-size:13px}
 #newFamilyForm .btn{white-space:nowrap}
+body.locked :is(.card .add,.card .mini,#actionbar){display:none!important}
+#viewBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:20px 10px 6px;background:var(--panel);border-bottom:1px solid var(--border);z-index:4;font-size:13px}
+#viewBar[hidden]{display:none}
+#viewBar .btn{padding:5px 10px;font-size:12px}
+#viewBar [hidden]{display:none}
+.vb-label{font-weight:700}
+body.viewing :is(#theme,#btnUndo,#btnFamily,#btnShare,#btnMenu,#cloudChip,.hint,#actionbar,.card .add,.card .mini){display:none!important}
+body.viewing .title-input{pointer-events:none}
+body.viewing .toolbar{display:flex;justify-content:center}
+body.viewing .toolbar .btn{padding:0 18px;background:var(--card);color:var(--text);border-color:var(--border);font-weight:700}
+.linkrow{display:flex;gap:5px}
+.linkrow[hidden]{display:none}
+.linkrow input{flex:1;min-width:0}
+.linkrow input,#quickLink,details input:not([type="checkbox"]){padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;font-size:13px}
+details{display:block}
+details>summary{cursor:pointer;font-size:12.5px;font-weight:700;padding:4px 0}
+details[open]>*+*{margin-top:8px}
+details>.btn{width:100%}
+details.box{border:1px solid var(--border);border-radius:10px;padding:6px 10px 8px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted)}
+.note.left{text-align:left}
+#shareOverlay .modal{width:min(100%,430px)}
 fieldset{border:1px solid var(--border);border-radius:10px;padding:6px 10px 10px;display:flex;flex-direction:column;gap:6px}
 legend{font-size:12px;font-weight:700;padding:0 6px}
 #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:10px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;text-align:center}
@@ -214,9 +255,11 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
   .modal h2+.note{margin-top:-2px}
   .modal .choice{min-height:56px}
   #newFamilyForm input{font-size:16px}
+  .linkrow input,#quickLink,details input:not([type="checkbox"]){font-size:16px;min-height:40px}
+  details>summary{padding:10px 0}
   .family-row .family-open{min-height:50px}
   .modal .photo-row{flex-direction:row;justify-content:center;gap:12px}
-  .modal .photo-row .avatar{width:70px;height:70px;font-size:24px}
+  .modal .photo-row .avatar{width:104px;height:104px;border-radius:14px}
   .modal .photo-row>div:last-child{display:flex;flex-direction:column;gap:6px}
   .modal .btn{min-height:40px}
   .field input,.field select{font-size:16px;min-height:42px}
@@ -227,7 +270,7 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
 /* menu atas satu baris di layar sempit */
 @media (max-width:600px){
   header{padding:calc(6px + env(safe-area-inset-top)) 6px 6px;gap:3px}
-  .toolbar{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(0,1fr));gap:4px;width:100%}
+  .toolbar{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));gap:4px;width:100%}
   .toolbar .btn{height:34px;padding:0 2px;min-width:0;overflow:hidden}
   .toolbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:9.5px}
   .toolbar button .ic{font-size:13px}
@@ -237,7 +280,7 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
 }
 /* HP sangat kecil */
 @media (max-width:350px){
-  .toolbar{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:3px}
+  .toolbar{grid-template-columns:minmax(0,1.4fr) repeat(5,minmax(0,1fr));gap:2px}
   .toolbar button{font-size:8.5px}
   .toolbar select.btn{font-size:10px;padding:0}
 }
@@ -252,6 +295,7 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
   #actionbar button b{font-size:15px}
 }
 </style>
+<link rel="stylesheet" href="extra.css">
 </head>
 <body data-theme="klasik">
 
@@ -284,11 +328,21 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
     </select>
     <button class="btn" id="btnUndo" title="Urungkan (Ctrl+Z)"><span class="ic">↶</span> <span>Undo</span></button>
     <button class="btn" id="btnFamily" title="Daftar keluarga tersimpan &amp; cadangan"><span class="ic">📁</span> <span>Keluarga<span class="long"> (<span id="familyCount">1</span>)</span></span></button>
+    <button class="btn" id="btnMenu" title="Bingkai foto, slideshow, isi bersama, pasang aplikasi"><span class="ic">✨</span> <span>Fitur</span></button>
+    <button class="btn" id="btnShare" title="Simpan online &amp; bagikan link keluarga ini"><span class="ic">🔗</span> <span>Bagikan</span></button>
     <button class="btn primary" id="btnDownload" title="Unduh PDF atau gambar"><span class="ic">⬇️</span> <span>Unduh<span class="long"> PDF / Gambar</span></span></button>
   </div>
   <input id="title" class="title-input" maxlength="80" aria-label="Judul nama family" placeholder="Nama Keluarga">
   <input id="subtitle" class="title-input" maxlength="120" aria-label="Keterangan" placeholder="Keterangan (opsional)">
 </header>
+
+<div id="viewBar" hidden>
+  <span class="vb-label">👁️ Mode lihat</span>
+  <button type="button" class="btn" id="vbList" hidden>📋 Keluarga lain</button>
+  <button type="button" class="btn" id="vbShare">🔗 Salin link</button>
+  <button type="button" class="btn" id="vbCopy">✏️ Salin &amp; edit</button>
+  <button type="button" class="btn" id="vbOwn">➕ Buat sendiri</button>
+</div>
 
 <main id="stage">
   <div id="stickers"></div>
@@ -316,6 +370,8 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
       <div class="avatar" id="preview" title="Pilih foto"></div>
       <div>
         <button type="button" class="btn" id="btnPhoto">📷 Pilih Foto</button>
+        <button type="button" class="btn" id="btnAdjust">✥ Atur Posisi</button>
+        <button type="button" class="btn" id="btnBg">🪄 Ganti Latar</button>
         <button type="button" class="btn" id="btnNoPhoto">Hapus Foto</button>
       </div>
     </div>
@@ -340,10 +396,35 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
   </form>
 </div>
 
+<div class="overlay" id="cropOverlay">
+  <div class="modal" role="dialog" aria-labelledby="cropHeading">
+    <h2 id="cropHeading">Atur Posisi Foto</h2>
+    <p class="note" id="cropNote"></p>
+    <div id="cropStage">
+      <canvas id="cropCanvas" width="600" height="600" tabindex="0" aria-label="Foto. Geser untuk memindahkan, tombol panah juga bisa dipakai."></canvas>
+      <div id="cropGuide" aria-hidden="true"></div>
+    </div>
+    <div class="zoomrow">
+      <button type="button" class="btn" id="cropOut" aria-label="Perkecil foto">−</button>
+      <input type="range" id="cropZoom" min="0" max="100" value="0" aria-label="Perbesaran foto">
+      <button type="button" class="btn" id="cropIn" aria-label="Perbesar foto">+</button>
+    </div>
+    <div class="croptools">
+      <button type="button" class="btn" id="cropRotate">⟳ Putar</button>
+      <button type="button" class="btn" id="cropReset">↺ Reset</button>
+      <button type="button" class="btn" id="cropGuideToggle" aria-pressed="true">◯ Garis bantu</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="cropCancel">Batal</button>
+      <button type="button" class="btn primary" id="cropApply">✓ Pakai Foto</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="chooseOverlay">
   <div class="modal" role="dialog" aria-labelledby="chooseTitle">
     <h2 id="chooseTitle">Tambah Kotak</h2>
-    <p class="note">Kotak langsung dibuat kosong. Data bisa diisi kapan saja lewat tombol &#9998;.</p>
+    <p class="note" id="chooseNote"></p>
     <div id="chooseList"></div>
     <div class="actions"><button type="button" class="btn" data-close>Batal</button></div>
   </div>
@@ -365,6 +446,46 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
       <button type="button" class="btn" id="btnImport">📂 Buka file cadangan</button>
     </fieldset>
     <button type="button" class="btn danger" id="btnReset">✨ Kosongkan pohon yang dibuka</button>
+    <div class="actions"><button type="button" class="btn" data-close>Tutup</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="shareOverlay">
+  <div class="modal" role="dialog" aria-labelledby="shareHeading">
+    <h2 id="shareHeading">Bagikan Keluarga</h2>
+    <fieldset>
+      <legend>🌐 Simpan online (siapa pun yang punya link bisa melihat)</legend>
+      <p class="note" id="shareStatus"></p>
+      <div class="linkrow" id="shareLinkRow">
+        <input id="shareLink" readonly aria-label="Link keluarga">
+        <button type="button" class="btn" id="btnCopyLink">Salin</button>
+        <button type="button" class="btn" id="btnSendLink">Kirim</button>
+      </div>
+      <button type="button" class="btn primary" id="btnPublish">☁️ Simpan online sekarang</button>
+      <details id="ghSettings">
+        <summary>⚙️ Pengaturan GitHub (sekali isi)</summary>
+        <label class="field">Nama pengguna GitHub<input id="ghOwner" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="contoh: namasaya"></label>
+        <label class="field">Nama repository<input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="contoh: family-tree"></label>
+        <label class="field">Branch<input id="ghBranch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="main"></label>
+        <label class="field">Token GitHub<input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+        <label class="check"><input type="checkbox" id="ghRemember"> Ingat token di perangkat ini (hanya untuk perangkat pribadi)</label>
+        <button type="button" class="btn" id="btnForget">Lupakan token</button>
+        <p class="note left">Buat token di GitHub: <b>Settings → Developer settings → Fine-grained tokens</b>. Pilih <b>Only select repositories</b> (repository ini saja), izin <b>Contents: Read and write</b>, dan beri masa berlaku. Token hanya dikirim ke api.github.com. Jangan bagikan token kepada siapa pun.</p>
+      </details>
+      <button type="button" class="btn danger" id="btnUnpublish">🚫 Hapus dari publik</button>
+    </fieldset>
+    <details class="box">
+      <summary>⬆️ Tanpa token: unggah file secara manual</summary>
+      <button type="button" class="btn" id="btnFileFamily">1. Unduh file keluarga</button>
+      <button type="button" class="btn" id="btnFileList">2. Unduh daftar.json</button>
+      <p class="note left">3. Di repository GitHub, buka folder <b>keluarga</b>, pilih <b>Add file → Upload files</b>, lalu unggah kedua file itu dan <b>Commit changes</b>. Nama file jangan diubah.</p>
+    </details>
+    <fieldset>
+      <legend>⚡ Link cepat (tanpa upload, tanpa foto)</legend>
+      <p class="note">Isi pohon dimasukkan ke dalam link. Foto asli tidak ikut (diganti foto dummy). Link tidak berubah bila pohon diedit.</p>
+      <button type="button" class="btn" id="btnQuickLink">Buat &amp; salin link cepat</button>
+      <input id="quickLink" readonly hidden aria-label="Link cepat">
+    </fieldset>
     <div class="actions"><button type="button" class="btn" data-close>Tutup</button></div>
   </div>
 </div>
@@ -878,7 +999,7 @@ const DUMMY = (() => {
       const f = figure(type, c[2], c[3]);
       const d = decorate(theme, f, c);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
-        `<rect width="200" height="200" fill="url(#g)"/>${d.bg}<g transform="translate(100 112) scale(.9) translate(-100 -104)">${d.behind}${f.back}${f.body}${f.head}${f.front}${f.face}${d.front}</g></svg>`;
+        `<rect width="200" height="200" fill="url(#g)"/>${d.bg}<g transform="translate(100 114) scale(.9) translate(-100 -104)">${d.behind}${f.back}${f.body}${f.head}${f.front}${f.face}${d.front}</g></svg>`;
       cache.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
     }
     return cache.get(key);
@@ -888,9 +1009,18 @@ const DUMMY = (() => {
 
 (() => {
 'use strict';
-const CW = 170, CH = 200, UX = 210, UY = 290;   // ukuran kotak & jarak grid
+const CW = 184, UX = 224, MIN_CH = 262, ROW_GAP = 90;   // ukuran kotak & jarak grid
+let CH = MIN_CH, UY = CH + ROW_GAP;   // tinggi kotak mengikuti teks terpanjang agar tidak ada yang terpotong
 const INDEX_KEY = 'familyTree.index', LEGACY_KEY = 'familyTree.v1';   // LEGACY: versi satu keluarga
 const dataKey = id => 'familyTree.family.' + id;
+const SHARE_ID = /^[a-z0-9][a-z0-9-]{2,59}$/;
+let viewOnly = false;   // true saat membuka link yang dibagikan
+let locked = false;     // true untuk keluarga bersama dengan akses lihat saja
+const readOnly = () => viewOnly || locked;
+function blocked() {
+  if (locked) toast('Anda hanya punya akses lihat untuk keluarga ini.');
+  return readOnly();
+}
 const THEMES = ['klasik','modern','gelap','alam','sakura','laut','royal','jdm','hewan','dino','hero','gta','stroberi','rally','proyek','barbie'];
 const $ = id => document.getElementById(id);
 const stage = $('stage'), world = $('world'), cardsEl = $('cards'), linesEl = $('lines');
@@ -922,23 +1052,66 @@ function sanitize(raw) {
   const links = (Array.isArray(raw.links) ? raw.links : [])
     .filter(l => l && ['parent','partner','sibling'].includes(l.type) && l.a !== l.b && ids.has(l.a) && ids.has(l.b))
     .map(l => ({ type: l.type, a: l.a, b: l.b }));
-  return { title: str(raw.title, 80), subtitle: str(raw.subtitle, 120), theme: THEMES.includes(raw.theme) ? raw.theme : 'klasik', people, links };
+  const data = { title: str(raw.title, 80), subtitle: str(raw.subtitle, 120), theme: THEMES.includes(raw.theme) ? raw.theme : 'klasik', people, links };
+  if (typeof raw.shareId === 'string' && SHARE_ID.test(raw.shareId)) data.shareId = raw.shareId;   // alamat link publik
+  if (typeof raw.publishedAt === 'string') data.publishedAt = raw.publishedAt.slice(0, 30);
+  return data;
 }
 
 /* Setiap keluarga disimpan terpisah; INDEX_KEY berisi daftar dan keluarga yang sedang dibuka.
-   Bila localStorage diblokir, dipakai memori sementara. */
+   Data disimpan di IndexedDB (jauh lebih lega daripada localStorage). Salinan di memori membuat
+   pembacaan tetap langsung; bila IndexedDB tidak tersedia, dipakai localStorage. */
 const storage = (() => {
-  const memory = new Map();
-  let usable = true;
-  try { localStorage.getItem(INDEX_KEY); } catch (e) { usable = false; }
+  const PREFIX = 'familyTree.', memory = new Map();
+  const local = (() => { try { localStorage.getItem(PREFIX); return localStorage; } catch (e) { return null; } })();
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('familyTree') : null;   // agar antar-tab tetap sama
+  let db = null, mode = local ? 'local' : 'memory', queue = Promise.resolve(), failed = () => {};
+  if (channel) channel.onmessage = ({ data }) => { if (data.v === null) memory.delete(data.k); else memory.set(data.k, data.v); };
+  const open = () => new Promise((resolve, reject) => {
+    const request = indexedDB.open('familyTree', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('kv');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = request.onblocked = () => reject(request.error);
+  });
+  const transaction = (access, run) => new Promise((resolve, reject) => {
+    const t = db.transaction('kv', access);
+    const result = run(t.objectStore('kv'));
+    t.oncomplete = () => resolve(result);
+    t.onerror = t.onabort = () => reject(t.error);
+  });
+  function write(k, v) {
+    if (mode === 'local') { if (v === null) local.removeItem(k); else local.setItem(k, v); return; }
+    if (v === null) memory.delete(k); else memory.set(k, v);
+    if (mode !== 'idb') return;
+    channel?.postMessage({ k, v });
+    queue = queue.then(() => transaction('readwrite', s => (v === null ? s.delete(k) : s.put(v, k)))).catch(error => failed(error));
+  }
   return {
-    usable,
-    get: k => usable ? localStorage.getItem(k) : (memory.get(k) ?? null),
-    set: (k, v) => { if (usable) localStorage.setItem(k, v); else memory.set(k, v); },
-    remove: k => { if (usable) localStorage.removeItem(k); else memory.delete(k); }
+    get usable() { return mode !== 'memory'; },
+    get mode() { return mode; },
+    get: k => (mode === 'local' ? local.getItem(k) : (memory.get(k) ?? null)),
+    set: (k, v) => write(k, v),
+    remove: k => write(k, null),
+    flush: () => queue,
+    onError: handler => { failed = handler; },
+    async ready() {
+      try {
+        db = await open();
+        const [keys, values] = await transaction('readonly', s => [s.getAllKeys(), s.getAll()]);
+        keys.result.forEach((k, i) => memory.set(k, values.result[i]));
+        // pindahkan data lama dari localStorage; yang lama dihapus hanya setelah salinannya tersimpan
+        const moving = local ? Object.keys(local).filter(k => k.startsWith(PREFIX) && !memory.has(k)) : [];
+        if (moving.length) {
+          await transaction('readwrite', s => moving.forEach(k => s.put(local.getItem(k), k)));
+          moving.forEach(k => { memory.set(k, local.getItem(k)); local.removeItem(k); });
+        }
+        mode = 'idb';
+        navigator.storage?.persist?.().catch(() => {});
+      } catch (e) { memory.clear(); }
+    }
   };
 })();
-
+storage.onError(() => toast('Gagal menyimpan: ruang perangkat penuh. Simpan cadangan lewat menu Keluarga.'));
 let familyId = uid();
 let pending = [];   // keluarga dari data.json yang belum ditulis ke browser
 
@@ -967,6 +1140,7 @@ function dropFamily(id) {
   const idx = readIndex();
   idx.list = idx.list.filter(f => f.id !== id);
   writeIndex(idx);
+  dispatchEvent(new CustomEvent('ft:dropped', { detail: id }));
 }
 /* Tambah beberapa keluarga sekaligus; bila penyimpanan penuh, semuanya dibatalkan */
 function addFamilies(items) {
@@ -986,6 +1160,7 @@ const updateFamilyCount = () => {
 const FULL_MESSAGE = 'Penyimpanan browser penuh. Buka menu Keluarga, simpan cadangan, lalu hapus keluarga atau foto yang tidak perlu.';
 let warned = false;
 function save() {
+  if (viewOnly) return false;   // mode lihat tidak pernah menulis ke browser
   try {
     while (pending.length) {   // ditulis sesuai urutan di data.json
       const next = pending[0];
@@ -995,6 +1170,7 @@ function save() {
     putFamily(familyId, state);
     setActive(familyId);
     updateFamilyCount();
+    dispatchEvent(new CustomEvent('ft:saved'));
     if (!storage.usable && !warned) { warned = true; toast('Penyimpanan browser diblokir. Simpan cadangan lewat menu Keluarga agar tidak hilang.'); }
     else if (storage.usable) warned = false;
     return true;
@@ -1010,8 +1186,10 @@ function snapshot() {
   $('btnUndo').disabled = false;
 }
 function undo() {
-  if (!history.length) return;
+  if (readOnly() || !history.length) return;
+  const { shareId, publishedAt } = state;
   state = JSON.parse(history.pop());
+  if (shareId) Object.assign(state, { shareId, publishedAt });   // Undo tidak mengubah alamat link
   $('btnUndo').disabled = !history.length;
   selected = null;
   renderAll(); save();
@@ -1237,7 +1415,6 @@ function render() {
     const card = el('div', 'card' + (p.id === selected ? ' selected' : ''));
     card.dataset.id = p.id;
     card.style.left = p.x * UX + 'px';
-    card.style.top = p.y * UY + 'px';
     const av = el('div', 'avatar');
     paintAvatar(av, p);
     const role = el('div', 'role');
@@ -1256,9 +1433,22 @@ function render() {
     });
     return card;
   }));
-  drawLines();
+  layoutCards();
   syncBar();
 }
+/* Semua kotak dibuat setinggi kotak dengan teks terbanyak, supaya garis tetap rapi */
+function layoutCards() {
+  const cards = [...cardsEl.children];
+  cards.forEach(c => { c.style.height = 'auto'; });
+  CH = Math.max(MIN_CH, ...cards.map(c => c.offsetHeight));
+  UY = CH + ROW_GAP;
+  cards.forEach(c => {
+    const p = byId(c.dataset.id);
+    if (p) { c.style.top = p.y * UY + 'px'; c.style.height = CH + 'px'; }
+  });
+  drawLines();
+}
+document.fonts.addEventListener('loadingdone', layoutCards);   // ukur ulang setelah font tema termuat
 const syncBar = () => stage.classList.toggle('has-selection', !!(selected && byId(selected)));
 const compact = matchMedia('(max-width:600px), (pointer:coarse)');   // sama dengan CSS seluler
 
@@ -1373,7 +1563,7 @@ stage.addEventListener('pointerdown', e => {
   const start = local(e);
   const p = card ? byId(card.dataset.id) : null;
   // di layar sentuh, kotak hanya bisa ditarik bila sudah dipilih; selain itu jari menggeser tampilan
-  if (p && (e.pointerType !== 'touch' || p.id === selected)) {
+  if (p && !readOnly() && (e.pointerType !== 'touch' || p.id === selected)) {
     gesture = { type: 'card', card, p, start, ox: p.x, oy: p.y, moved: false };
   } else gesture = { type: 'pan', tap: p, start, ox: view.x, oy: view.y, moved: false };
 });
@@ -1647,8 +1837,9 @@ function quickFamily(id, builder, message) {
   render(); startView(); save();
   toast(message);
 }
-function choose(title, options) {
+function choose(title, options, note = 'Kotak langsung dibuat kosong. Data bisa diisi kapan saja lewat tombol ✎.') {
   $('chooseTitle').textContent = title;
+  $('chooseNote').textContent = note;
   $('chooseList').replaceChildren(...options.map(([label, note, run]) => {
     const b = el('button', 'btn choice');
     b.type = 'button';
@@ -1683,13 +1874,15 @@ function addBox(id, direction) {
   }
 }
 function cardAction(act, id) {
+  if (blocked()) return;
   if (act === 'del') removePerson(id);
   else if (act === 'edit') openForm(id);
   else addBox(id, act);
 }
 function closeOverlays() {
+  closeCrop();
   closeForm();
-  ['chooseOverlay', 'downloadOverlay', 'familyOverlay'].forEach(id => $(id).classList.remove('open'));
+  ['chooseOverlay', 'downloadOverlay', 'familyOverlay', 'shareOverlay'].forEach(id => $(id).classList.remove('open'));
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeOverlays));
 
@@ -1702,6 +1895,9 @@ function refreshPreview() {
   $('dummyField').hidden = !!draftPhoto;
   $('btnNoPhoto').hidden = !draftPhoto;
   $('btnNoPhoto').style.display = draftPhoto ? '' : 'none';
+  $('btnAdjust').style.display = draftPhoto ? '' : 'none';
+  $('btnBg').style.display = draftPhoto ? '' : 'none';
+  $('preview').title = draftPhoto ? 'Atur posisi foto' : 'Pilih foto';
   $('dummyList').replaceChildren(...[['', 'Otomatis'], ...Object.entries(DUMMY.TYPES)].map(([type, label]) => {
     const b = el('button', 'dummy');
     b.type = 'button';
@@ -1715,6 +1911,7 @@ function refreshPreview() {
   }));
 }
 function openForm(id) {
+  if (blocked()) return;
   const p = byId(id);
   closeRoles();
   roleInput.inputMode = touchDevice.matches ? 'none' : 'text';
@@ -1724,6 +1921,7 @@ function openForm(id) {
   $('fRole').value = p.role;
   $('fYears').value = p.years;
   draftPhoto = p.photo;
+  photoSource = null; lastCrop = null;
   draftAvatar = p.avatar || '';
   refreshPreview();
   $('overlay').classList.add('open');
@@ -1743,32 +1941,168 @@ $('form').addEventListener('submit', e => {
   showAdded(p);
 });
 $('btnCancel').onclick = closeForm;
-$('btnPhoto').onclick = $('preview').onclick = () => $('photoFile').click();
-$('btnNoPhoto').onclick = () => { draftPhoto = ''; refreshPreview(); };
+$('btnPhoto').onclick = () => $('photoFile').click();
+$('preview').onclick = () => (draftPhoto ? adjustPhoto() : $('photoFile').click());
+$('btnAdjust').onclick = () => adjustPhoto();
+$('btnNoPhoto').onclick = () => { draftPhoto = ''; photoSource = null; lastCrop = null; refreshPreview(); };
 $('fRole').addEventListener('input', refreshPreview);
 
-/* Foto dipotong persegi & dikecilkan supaya hemat penyimpanan */
+/* ---------- Editor posisi foto: geser, zoom, putar ----------
+   Foto asli hanya dipegang selama form terbuka; yang disimpan hasil potongan persegi (hemat penyimpanan). */
+const PHOTO_OUTPUT = 400, MAX_ZOOM = 5, SOURCE_LIMIT = 1600;
+let photoSource = null, lastCrop = null;   // foto asli (canvas) & posisi terakhir yang dipakai
+let crop = null;                           // { source, zoom, x, y }  x,y = titik tengah potongan pada foto
+const cropCanvas = $('cropCanvas');
+
+function toSource(img) {
+  const scale = Math.min(1, SOURCE_LIMIT / Math.max(img.width, img.height));
+  const c = el('canvas');
+  c.width = Math.max(1, Math.round(img.width * scale));
+  c.height = Math.max(1, Math.round(img.height * scale));
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);   // latar putih untuk PNG transparan
+  g.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+const cropSide = () => Math.min(crop.source.width, crop.source.height) / crop.zoom;
+/* Posisi awal: di tengah; foto tegak digeser agak ke atas karena wajah biasanya di sana */
+function startCrop(source) {
+  const side = Math.min(source.width, source.height);
+  return { source, zoom: 1, x: source.width / 2, y: side / 2 + (source.height - side) * 0.3 };
+}
+function drawCrop() {
+  const half = cropSide() / 2;
+  crop.x = Math.min(crop.source.width - half, Math.max(half, crop.x));
+  crop.y = Math.min(crop.source.height - half, Math.max(half, crop.y));
+  const g = cropCanvas.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+  g.drawImage(crop.source, crop.x - half, crop.y - half, half * 2, half * 2, 0, 0, cropCanvas.width, cropCanvas.height);
+  $('cropZoom').value = Math.round(Math.log(crop.zoom) / Math.log(MAX_ZOOM) * 100);
+}
+/* Zoom dengan titik (u, v: 0..1 pada kotak) tetap di tempatnya */
+function zoomCrop(zoom, u = 0.5, v = 0.5) {
+  if (!crop) return;
+  const before = cropSide();
+  crop.zoom = Math.min(MAX_ZOOM, Math.max(1, zoom));
+  const change = before - cropSide();
+  crop.x += (u - 0.5) * change;
+  crop.y += (v - 0.5) * change;
+  drawCrop();
+}
+/* dx, dy dalam piksel layar */
+function moveCrop(dx, dy) {
+  if (!crop) return;
+  const k = cropSide() / (cropCanvas.clientWidth || 300);
+  crop.x -= dx * k;
+  crop.y -= dy * k;
+  drawCrop();
+}
+function openCrop(source, previous, saved) {
+  crop = previous && previous.source === source ? { ...previous } : startCrop(source);
+  const square = Math.abs(source.width - source.height) < 2;
+  $('cropNote').textContent = 'Geser foto sampai wajah berada di dalam garis bantu. Perbesar dengan slider, scroll, atau cubit dua jari.' +
+    (saved ? ' Ini foto yang sudah terpotong: perbesar dulu agar bisa digeser, atau pilih ulang foto asli untuk mengambil bagian lain.'
+      : square ? ' Foto ini persegi: perbesar dulu agar bisa digeser.' : '');
+  $('cropOverlay').classList.add('open');
+  $('cropOverlay').querySelector('.modal').scrollTop = 0;
+  drawCrop();
+}
+function closeCrop() {
+  crop = null;
+  cropPointers.clear();
+  $('cropOverlay').classList.remove('open');
+}
+function adjustPhoto() {
+  if (photoSource) return openCrop(photoSource, lastCrop);
+  if (!draftPhoto) return;
+  const current = editing, img = new Image();   // foto yang sudah tersimpan: diatur dari hasil potongannya
+  img.onload = () => { if (editing === current) openCrop(toSource(img), null, true); };
+  img.src = draftPhoto;
+}
+$('cropApply').onclick = () => {
+  if (!crop) return;
+  const side = cropSide();
+  const size = Math.round(Math.min(PHOTO_OUTPUT, Math.max(160, side)));
+  const c = el('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(crop.source, crop.x - side / 2, crop.y - side / 2, side, side, 0, 0, size, size);
+  draftPhoto = c.toDataURL('image/jpeg', 0.84);
+  photoSource = crop.source;
+  lastCrop = { ...crop };
+  closeCrop();
+  refreshPreview();
+};
+$('cropCancel').onclick = closeCrop;
+$('cropReset').onclick = () => { if (crop) { crop = startCrop(crop.source); drawCrop(); } };
+$('cropRotate').onclick = () => {
+  if (!crop) return;
+  const turned = el('canvas');
+  turned.width = crop.source.height; turned.height = crop.source.width;
+  const g = turned.getContext('2d');
+  g.translate(turned.width, 0);
+  g.rotate(Math.PI / 2);
+  g.drawImage(crop.source, 0, 0);
+  crop = startCrop(turned);
+  drawCrop();
+};
+$('cropGuideToggle').onclick = e => {
+  $('cropGuide').hidden = !$('cropGuide').hidden;
+  e.currentTarget.setAttribute('aria-pressed', String(!$('cropGuide').hidden));
+};
+$('cropZoom').addEventListener('input', e => zoomCrop(MAX_ZOOM ** (e.target.value / 100)));
+$('cropIn').onclick = () => crop && zoomCrop(crop.zoom * 1.15);
+$('cropOut').onclick = () => crop && zoomCrop(crop.zoom / 1.15);
+
+const cropPointers = new Map();
+const cropPoint = e => { const r = cropCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; };
+cropCanvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  try { cropCanvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer sudah lepas */ }
+  cropPointers.set(e.pointerId, cropPoint(e));
+});
+cropCanvas.addEventListener('pointermove', e => {
+  if (!crop || !cropPointers.has(e.pointerId)) return;
+  const before = [...cropPointers.values()];
+  const old = cropPointers.get(e.pointerId), now = cropPoint(e);
+  cropPointers.set(e.pointerId, now);
+  if (cropPointers.size === 1) return moveCrop(now.x - old.x, now.y - old.y);
+  const after = [...cropPointers.values()];
+  const middle = p => ({ x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 });
+  const distance = p => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+  const a = middle(before), b = middle(after);
+  moveCrop(b.x - a.x, b.y - a.y);
+  if (distance(before) > 0) zoomCrop(crop.zoom * distance(after) / distance(before), b.x / now.w, b.y / now.h);
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => cropCanvas.addEventListener(type, e => cropPointers.delete(e.pointerId)));
+cropCanvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (!crop) return;
+  const p = cropPoint(e);
+  zoomCrop(crop.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), p.x / p.w, p.y / p.h);
+}, { passive: false });
+cropCanvas.addEventListener('keydown', e => {
+  const step = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+  if (step) { e.preventDefault(); moveCrop(...step); }
+  else if (e.key === '+' || e.key === '=') zoomCrop(crop.zoom * 1.1);
+  else if (e.key === '-') zoomCrop(crop.zoom / 1.1);
+});
+
 $('photoFile').addEventListener('change', e => {
   const file = e.target.files[0];
   e.target.value = '';
-  if (!file) return;
-  const url = URL.createObjectURL(file);
+  if (!file || !editing) return;
+  const current = editing, url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
-    const side = Math.min(img.width, img.height), size = Math.min(320, side);
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
-    g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
-    draftPhoto = c.toDataURL('image/jpeg', 0.85);
-    refreshPreview();
+    if (editing === current) openCrop(toSource(img));
     URL.revokeObjectURL(url);
   };
   img.onerror = () => { URL.revokeObjectURL(url); toast('Foto tidak bisa dibaca. Gunakan JPG atau PNG.'); };
   img.src = url;
 });
-
 /* ---------- Toolbar ---------- */
 let typing = false;
 ['title', 'subtitle'].forEach(key => {
@@ -1783,6 +2117,7 @@ let typing = false;
   $(key).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 });
 $('theme').addEventListener('change', e => {
+  if (blocked()) { e.target.value = state.theme; return; }
   snapshot();
   state.theme = e.target.value;
   applyTheme();
@@ -1794,9 +2129,11 @@ $('zoomIn').onclick = () => zoomAt(1.2);
 $('zoomOut').onclick = () => zoomAt(1 / 1.2);
 $('zoomFit').onclick = fit;
 $('btnReset').onclick = () => {
+  if (blocked()) return;
   if (!confirm(`Kosongkan pohon "${state.title || 'keluarga ini'}"? Keluarga lain tidak berubah. (Bisa dibatalkan dengan Undo)`)) return;
   snapshot();
-  state = { ...blank(state.theme), title: state.title, subtitle: state.subtitle };
+  const { title, subtitle, shareId, publishedAt } = state;
+  state = { ...blank(state.theme), title, subtitle, ...(shareId ? { shareId, publishedAt } : {}) };
   selected = state.people[0].id;
   closeOverlays();
   renderAll(); fit(); save();
@@ -1811,6 +2148,7 @@ function showFamily(id, data) {
   renderAll(); startView();
   setActive(id);
   updateFamilyCount();
+  dispatchEvent(new CustomEvent('ft:family'));
 }
 function openFamily(id) {
   if (id === familyId) return closeOverlays();
@@ -1833,6 +2171,7 @@ function duplicateFamily(id) {
   let data;
   try { data = id === familyId ? JSON.parse(JSON.stringify(state)) : readFamily(id); } catch (e) { return toast('Data keluarga ini rusak.'); }
   data.title = `${data.title || 'Keluarga'} (salinan)`.slice(0, 80);
+  delete data.shareId; delete data.publishedAt;   // salinan memakai link sendiri
   createFamily(data, 'Salinan dibuat dan dibuka.');
 }
 function deleteFamily(id, title) {
@@ -1867,6 +2206,7 @@ function renderFamilyList() {
     const name = String(f.title || '(Tanpa nama)');
     button('btn family-open', `Buka ${name}`, () => openFamily(f.id))
       .append(el('b', '', name), el('small', '', `${Number(f.count) || 0} kotak${current ? ' · ✓ sedang dibuka' : ''}`));
+    button('btn', `Bagikan link ${name}`, () => { openFamily(f.id); if (familyId === f.id) openShare(); }).textContent = '🔗';
     button('btn', `Duplikat ${name}`, () => duplicateFamily(f.id)).textContent = '⧉';
     button('btn danger', `Hapus ${name}`, () => deleteFamily(f.id, f.title)).textContent = '🗑';
     return row;
@@ -1939,7 +2279,48 @@ $('dataFile').addEventListener('change', async e => {
 });
 /* ---------- Unduh PNG ---------- */
 const loadImage = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+/* Pecah teks menjadi beberapa baris; kata yang terlalu panjang dipecah per huruf */
+function wrapText(g, str, max) {
+  const lines = [];
+  let line = '';
+  for (const word of String(str).split(/\s+/).filter(Boolean)) {
+    const joined = line ? line + ' ' + word : word;
+    if (g.measureText(joined).width <= max) { line = joined; continue; }
+    if (line) lines.push(line);
+    line = '';
+    for (const ch of word) {
+      if (line && g.measureText(line + ch).width > max) { lines.push(line); line = ''; }
+      line += ch;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+/* Gambar ekspor menghitung tinggi kotaknya sendiri agar seluruh teks muat */
 async function renderCanvas(maxScale = 2) {
+  const css = getComputedStyle(document.body);
+  const v = name => css.getPropertyValue('--' + name).trim();
+  const font = v('font'), art = STICKERS[state.theme], titleFont = art ? v('title-font') : font;
+  // pastikan font web sudah termuat sebelum diukur dan digambar
+  await Promise.allSettled([`400 20px ${titleFont}`, `400 20px ${font}`, `700 20px ${font}`].map(f => document.fonts.load(f)));
+  const g = document.createElement('canvas').getContext('2d');
+  const nameFont = art ? `400 17px ${titleFont}` : `700 15px ${font}`;
+  const measure = (str, f, max) => { g.font = f; return wrapText(g, str, max); };
+  const layouts = new Map(state.people.map(p => {
+    const name = measure(p.name, nameFont, CW - 18);
+    const role = measure(p.role, `12px ${font}`, CW - 40);
+    const years = measure(p.years, `11px ${font}`, CW - 18);
+    const roleTop = 189 + Math.max(1, name.length) * 20;
+    const yearsTop = roleTop + Math.max(1, role.length) * 16 + 4 + 6;
+    return [p.id, { name, role, years, nameFont, roleTop, yearsTop, height: yearsTop + Math.max(1, years.length) * 15 + 12 }];
+  }));
+  const screen = [CH, UY];
+  CH = Math.max(CH, ...[...layouts.values()].map(l => l.height));
+  UY = CH + ROW_GAP;
+  try { return await drawCanvas(maxScale, layouts); }
+  finally { [CH, UY] = screen; }
+}
+async function drawCanvas(maxScale, layouts) {
   const css = getComputedStyle(document.body);
   const v = name => css.getPropertyValue('--' + name).trim();
   const font = v('font');
@@ -1956,12 +2337,10 @@ async function renderCanvas(maxScale = 2) {
   g.fillStyle = v('bg'); g.fillRect(0, 0, W, H);
   const art = STICKERS[state.theme];
   const titleFont = art ? v('title-font') : font;
-  // pastikan font web sudah termuat sebelum digambar di canvas
-  await Promise.allSettled([`400 20px ${titleFont}`, `400 20px ${font}`, `700 20px ${font}`].map(f => document.fonts.load(f)));
   if (art) {
     const [tileImg, left, right, edgeStrip] = await Promise.all([art.bg, art.left, art.right, art.strip].map(loadImage));
     if (tileImg) {
-      g.globalAlpha = 0.4;
+      g.globalAlpha = 0.18;
       for (let y = head; y < H; y += 600) for (let x = 0; x < W; x += 600) g.drawImage(tileImg, x, y, 600, 600);
       g.globalAlpha = 1;
     }
@@ -2016,27 +2395,30 @@ async function renderCanvas(maxScale = 2) {
     box(x, y, CW, CH, 14);
     g.fillStyle = v('card'); g.fill();
     g.strokeStyle = v('border'); g.lineWidth = 2; g.stroke();
-    const ay = y + 62;
     const img = await loadImage(photoOf(p));
+    const photoX = x + 12, photoY = y + 12, photoSize = CW - 24;
     g.save();
-    g.beginPath(); g.arc(cx, ay, 46, 0, 7); g.fillStyle = v('bg'); g.fill(); g.clip();
-    if (img) g.drawImage(img, cx - 46, ay - 46, 92, 92);
+    box(photoX, photoY, photoSize, photoSize, 18);
+    g.fillStyle = v('bg'); g.fill(); g.clip();
+    if (img) g.drawImage(img, photoX, photoY, photoSize, photoSize);
     g.restore();
-    g.beginPath(); g.arc(cx, ay, 44.5, 0, 7); g.strokeStyle = v('accent'); g.lineWidth = 3; g.stroke();
-    if (art) {   // nama memakai font judul tema, sama seperti di layar
-      g.font = `400 17px ${titleFont}`;
-      g.fillStyle = v('text'); g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(p.name, cx, y + 129, CW - 18);
-    } else text(p.name, cx, y + 129, CW - 18, 15, v('text'), true);
-    if (p.role) {
+    box(photoX + 1.5, photoY + 1.5, photoSize - 3, photoSize - 3, 16.5);
+    g.strokeStyle = v('accent'); g.lineWidth = 3; g.stroke();
+    const layout = layouts.get(p.id);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const lines = (list, top, lineHeight, f, color) => {
+      g.font = f; g.fillStyle = color;
+      list.forEach((s, i) => g.fillText(s, cx, y + top + i * lineHeight, CW - 14));
+    };
+    lines(layout.name, 193, 20, layout.nameFont, v('text'));
+    if (layout.role.length) {
       g.font = `12px ${font}`;
-      const w = Math.min(CW - 20, g.measureText(p.role).width + 22);
-      box(cx - w / 2, y + 145, w, 20, 10);
+      const w = Math.min(CW - 20, Math.max(...layout.role.map(s => g.measureText(s).width)) + 22);
+      box(cx - w / 2, y + layout.roleTop, w, layout.role.length * 16 + 4, 10);
       g.fillStyle = v('accent'); g.fill();
-      text(p.role, cx, y + 155, w - 14, 12, v('on-accent'), false);
+      lines(layout.role, layout.roleTop + 10, 16, `12px ${font}`, v('on-accent'));
     }
-    if (p.years) text(p.years, cx, y + 179, CW - 18, 11, v('muted'), false);
-  }
+    lines(layout.years, layout.yearsTop + 8, 15, `11px ${font}`, v('muted'));  }
   canvas.logical = logical;
   return canvas;
 }
@@ -2104,7 +2486,7 @@ document.querySelectorAll('[data-format]').forEach(btn => btn.addEventListener('
 }));
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeOverlays();
+  if (e.key === 'Escape') { if (crop) closeCrop(); else closeOverlays(); }   // Escape di editor foto tidak menutup form
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !editing && !e.target.matches('input')) { e.preventDefault(); undo(); }
 });
 
@@ -2115,6 +2497,335 @@ function toast(msg) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ---------- Simpan online & berbagi link ----------
+   GitHub Pages tidak punya database: "simpan online" berarti menulis file ke repository.
+   keluarga/<id>.json = satu keluarga, keluarga/daftar.json = daftar yang tampil di halaman utama. */
+const PUBLIC_DIR = 'keluarga', LIST_PATH = PUBLIC_DIR + '/daftar.json', GH_KEY = 'familyTree.github';
+const familyPath = id => `${PUBLIC_DIR}/${id}.json`;
+const isLocalHost = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const isOnline = () => location.protocol.startsWith('http') && !isLocalHost();
+
+function readGitHubSettings() {
+  let saved = {};
+  try { saved = JSON.parse(storage.get(GH_KEY)) || {}; } catch (e) { /* belum diisi */ }
+  const host = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);   // ditebak dari alamat halaman
+  const first = location.pathname.split('/')[1] || '';
+  return {
+    owner: saved.owner || (host ? host[1] : ''),
+    repo: saved.repo || (host ? (first && !first.endsWith('.html') ? first : `${host[1]}.github.io`) : ''),
+    branch: saved.branch || 'main',
+    token: saved.token || ''
+  };
+}
+const ghForm = () => ({ owner: $('ghOwner').value.trim(), repo: $('ghRepo').value.trim(), branch: $('ghBranch').value.trim() || 'main', token: $('ghToken').value.trim() });
+const validRepo = s => /^[A-Za-z0-9-]{1,39}$/.test(s.owner) && /^[A-Za-z0-9._-]{1,100}$/.test(s.repo) && !/^\.+$/.test(s.repo) && /^[A-Za-z0-9._\/-]{1,100}$/.test(s.branch);
+function storeGitHubSettings() {
+  const { owner, repo, branch, token } = ghForm();
+  try { storage.set(GH_KEY, JSON.stringify({ owner, repo, branch, ...($('ghRemember').checked && token ? { token } : {}) })); }
+  catch (e) { /* penyimpanan penuh: pengaturan tidak diingat */ }
+}
+
+/* Alamat dasar situs untuk membuat link */
+function siteBase() {
+  if (isOnline()) return new URL('./', location.href).href;
+  const s = ghForm();
+  if (!s.owner || !s.repo || !validRepo(s)) return '';
+  const owner = s.owner.toLowerCase();
+  return s.repo.toLowerCase() === `${owner}.github.io` ? `https://${owner}.github.io/` : `https://${owner}.github.io/${s.repo}/`;
+}
+const publicLink = id => siteBase() ? `${siteBase()}?k=${id}` : '';
+
+function ensureShareId() {
+  if (state.shareId) return state.shareId;
+  const slug = state.title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '') || 'keluarga';
+  const random = [...crypto.getRandomValues(new Uint8Array(6))].map(n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
+  state.shareId = `${slug}-${random}`;
+  save();
+  return state.shareId;
+}
+const publicData = (data, publishedAt) => ({ ...data, publishedAt });
+const listEntry = (data, publishedAt) => ({ id: data.shareId, title: data.title, count: data.people.length, updated: publishedAt });
+const cleanList = list => (Array.isArray(list) ? list : []).filter(e => e && typeof e.id === 'string' && SHARE_ID.test(e.id))
+  .map(e => ({ id: e.id, title: String(e.title ?? '').slice(0, 80), count: Number(e.count) || 0, updated: String(e.updated ?? '').slice(0, 30) })).slice(0, 500);
+
+/* --- GitHub API --- */
+const toBase64 = text => {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+const fromBase64 = text => new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g, '')), ch => ch.charCodeAt(0)));
+const GH_ERRORS = {
+  401: 'Token salah atau sudah kedaluwarsa.',
+  403: 'Ditolak GitHub: token perlu izin "Contents: Read and write", atau batas permintaan tercapai.',
+  404: 'Repository atau branch tidak ditemukan, atau token tidak punya akses ke repository itu.',
+  409: 'File berubah bersamaan. Coba tekan sekali lagi.',
+  422: 'GitHub menolak file ini. Periksa nama branch lalu coba lagi.'
+};
+async function github(settings, method, path, body) {
+  const url = `https://api.github.com/repos/${settings.owner}/${settings.repo}/contents/${path}` + (method === 'GET' ? `?ref=${encodeURIComponent(settings.branch)}` : '');
+  let res;
+  try {
+    res = await fetch(url, {
+      method, cache: 'no-store',
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${settings.token}` },
+      body: body ? JSON.stringify({ ...body, branch: settings.branch }) : undefined
+    });
+  } catch (e) { throw new Error('Tidak bisa menghubungi GitHub. Periksa koneksi internet.'); }
+  if (method === 'GET' && res.status === 404) return null;   // file belum ada
+  if (!res.ok) throw new Error(GH_ERRORS[res.status] || `GitHub mengembalikan kesalahan ${res.status}.`);
+  return res.json();
+}
+async function putFile(settings, path, text, message) {
+  const old = await github(settings, 'GET', path);
+  await github(settings, 'PUT', path, { message, content: toBase64(text), ...(old ? { sha: old.sha } : {}) });
+}
+async function deleteFile(settings, path, message) {
+  const old = await github(settings, 'GET', path);
+  if (old) await github(settings, 'DELETE', path, { message, sha: old.sha });
+}
+/* entry = null berarti dihapus dari daftar */
+async function updateList(settings, id, entry) {
+  const old = await github(settings, 'GET', LIST_PATH);
+  if (!old && !entry) return;
+  let list = [];
+  if (old) {
+    try { list = cleanList(JSON.parse(fromBase64(old.content))); }
+    catch (e) { throw new Error('keluarga/daftar.json di repository rusak. Perbaiki atau hapus file itu dulu.'); }
+  }
+  list = list.filter(e => e.id !== id);
+  if (entry) list.push(entry);
+  await github(settings, 'PUT', LIST_PATH, { message: 'Perbarui daftar keluarga', content: toBase64(JSON.stringify(list, null, 1)), ...(old ? { sha: old.sha } : {}) });
+}
+
+/* --- Dialog Bagikan --- */
+function refreshShare(message, fileReady) {
+  // link baru ditampilkan setelah disimpan online atau file manual dibuat
+  const link = state.shareId && (state.publishedAt || fileReady) ? publicLink(state.shareId) : '';
+  $('shareLink').value = link;
+  $('shareLinkRow').hidden = !link;
+  $('btnSendLink').hidden = !navigator.share;
+  $('btnSendLink').style.display = navigator.share ? '' : 'none';
+  $('btnUnpublish').style.display = state.publishedAt ? '' : 'none';
+  $('btnPublish').textContent = state.publishedAt ? '☁️ Perbarui versi online' : '☁️ Simpan online sekarang';
+  const when = state.publishedAt ? new Date(state.publishedAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  $('shareStatus').textContent = message || (state.publishedAt
+    ? `Terakhir disimpan online: ${when}. Perubahan setelah itu belum terlihat sampai Anda menekan "Perbarui". Link tetap sama.`
+    : 'Keluarga ini belum disimpan online, jadi hanya terlihat di perangkat ini.');
+}
+function openShare() {
+  if (viewOnly) return;
+  save();
+  const s = readGitHubSettings();
+  $('ghOwner').value = s.owner; $('ghRepo').value = s.repo; $('ghBranch').value = s.branch;
+  if (s.token) $('ghToken').value = s.token;
+  if (s.token) $('ghRemember').checked = true;
+  $('ghSettings').open = !$('ghToken').value;
+  $('quickLink').hidden = true;
+  $('shareHeading').textContent = `Bagikan "${state.title || 'Keluarga'}"`;
+  refreshShare();
+  $('shareOverlay').classList.add('open');
+  $('shareOverlay').querySelector('.modal').scrollTop = 0;
+}
+$('btnShare').onclick = openShare;
+['ghOwner', 'ghRepo', 'ghBranch', 'ghToken', 'ghRemember'].forEach(id => $(id).addEventListener('change', () => { storeGitHubSettings(); refreshShare(); }));
+$('btnForget').onclick = () => {
+  $('ghToken').value = ''; $('ghRemember').checked = false;
+  storeGitHubSettings();
+  toast('Token dihapus dari perangkat ini.');
+};
+
+async function copyText(input) {
+  try { await navigator.clipboard.writeText(input.value); toast('Link disalin.'); }
+  catch (e) { input.focus(); input.select(); toast('Salin manual: link sudah diblok.'); }
+}
+$('btnCopyLink').onclick = () => copyText($('shareLink'));
+$('btnSendLink').onclick = () => navigator.share({ title: state.title, url: $('shareLink').value }).catch(() => {});
+
+function requireSettings(needToken) {
+  const s = ghForm();
+  if (validRepo(s) && (!needToken || s.token)) return s;
+  $('ghSettings').open = true;
+  toast(needToken ? 'Lengkapi pengaturan GitHub dan token dulu. Atau pakai unggah manual.' : 'Isi nama pengguna dan repository GitHub dulu.');
+  return null;
+}
+let publishing = false;
+async function runOnline(task) {
+  if (publishing) return;
+  publishing = true;
+  ['btnPublish', 'btnUnpublish'].forEach(id => { $(id).disabled = true; });
+  try { await task(); }
+  catch (e) { refreshShare('⚠️ ' + e.message); toast(e.message); }
+  publishing = false;
+  ['btnPublish', 'btnUnpublish'].forEach(id => { $(id).disabled = false; });
+}
+/* Simpan status publikasi ke keluarga yang benar, walau pengguna sudah pindah keluarga */
+function markPublished(id, data, publishedAt) {
+  if (publishedAt) data.publishedAt = publishedAt; else delete data.publishedAt;
+  if (id === familyId) {
+    if (publishedAt) state.publishedAt = publishedAt; else delete state.publishedAt;
+    save();
+  } else { try { putFamily(id, data); } catch (e) { toast(FULL_MESSAGE); } }
+}
+$('btnPublish').onclick = () => {
+  const settings = requireSettings(true);
+  if (!settings) return;
+  if (!confirm(`Simpan "${state.title || 'keluarga ini'}" secara online?\n\nNama, posisi, tahun, dan FOTO di pohon ini bisa dilihat siapa pun yang membuka situs atau repository ${settings.owner}/${settings.repo}.`)) return;
+  storeGitHubSettings();
+  ensureShareId();
+  const id = familyId, publishedAt = new Date().toISOString();
+  const data = JSON.parse(JSON.stringify(state));
+  runOnline(async () => {
+    refreshShare('Sedang menyimpan ke GitHub…');
+    await putFile(settings, familyPath(data.shareId), JSON.stringify(publicData(data, publishedAt)), 'Simpan silsilah keluarga');
+    markPublished(id, data, publishedAt);
+    await updateList(settings, data.shareId, listEntry(data, publishedAt));
+    refreshShare('✅ Tersimpan online. Tunggu 1–2 menit sampai GitHub Pages memperbarui link.');
+    toast('Berhasil disimpan online.');
+  });
+};
+$('btnUnpublish').onclick = () => {
+  const settings = requireSettings(true);
+  if (!settings || !confirm('Hapus keluarga ini dari publik? Link akan berhenti berfungsi. Data di perangkat ini tetap ada.\n\nCatatan: riwayat (history) repository GitHub masih menyimpan versi lama.')) return;
+  const id = familyId, data = JSON.parse(JSON.stringify(state));
+  runOnline(async () => {
+    refreshShare('Sedang menghapus dari GitHub…');
+    await updateList(settings, data.shareId, null);
+    await deleteFile(settings, familyPath(data.shareId), 'Hapus silsilah keluarga');
+    markPublished(id, data, '');
+    refreshShare('Sudah dihapus dari publik. Perubahan terlihat setelah 1–2 menit.');
+  });
+};
+
+/* --- Unggah manual --- */
+$('btnFileFamily').onclick = () => {
+  ensureShareId();
+  download(jsonBlob(publicData(state, new Date().toISOString())), `${state.shareId}.json`);
+  refreshShare(publicLink(state.shareId) ? 'File dibuat. Link di atas baru berfungsi setelah file diunggah ke folder keluarga.' : 'File dibuat. Isi nama pengguna dan repository di Pengaturan GitHub untuk melihat link-nya.', true);
+};
+$('btnFileList').onclick = async () => {
+  ensureShareId();
+  const base = siteBase();
+  if (!base) { requireSettings(false); return; }
+  let list = [];
+  try {   // gabungkan dengan daftar yang sudah online agar keluarga lain tidak hilang
+    const res = await fetch(`${base}${LIST_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) list = cleanList(await res.json());
+    else if (res.status !== 404) throw new Error(res.status);
+  } catch (e) { return toast('Daftar online tidak bisa dibaca. Coba lagi saat internet tersambung.'); }
+  list = list.filter(e => e.id !== state.shareId).concat(listEntry(state, new Date().toISOString()));
+  download(jsonBlob(list), 'daftar.json');
+};
+
+/* --- Link cepat: isi pohon dikompres ke dalam alamat link --- */
+async function pipeBytes(bytes, transform, limit) {
+  const reader = new Blob([bytes]).stream().pipeThrough(transform).getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) { reader.cancel(); throw new Error('terlalu besar'); }
+    chunks.push(value);
+  }
+  return new Uint8Array(await new Blob(chunks).arrayBuffer());
+}
+async function encodeQuick(data) {
+  const slim = { title: data.title, subtitle: data.subtitle, theme: data.theme, people: data.people.map(({ photo, ...p }) => p), links: data.links };
+  const bytes = await pipeBytes(new TextEncoder().encode(JSON.stringify(slim)), new CompressionStream('deflate-raw'), 4e6);
+  let binary = '';
+  bytes.forEach(b => { binary += String.fromCharCode(b); });
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function decodeQuick(code) {
+  const bytes = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+  return sanitize(JSON.parse(new TextDecoder().decode(await pipeBytes(bytes, new DecompressionStream('deflate-raw'), 4e6))));
+}
+$('btnQuickLink').onclick = async () => {
+  if (!window.CompressionStream) return toast('Browser ini belum mendukung link cepat. Perbarui browser Anda.');
+  const base = siteBase() || (location.protocol.startsWith('http') ? location.origin + location.pathname : '');
+  if (!base) return toast('Buka halaman dari GitHub Pages, atau isi Pengaturan GitHub, agar link bisa dibuat.');
+  const link = `${base}#lihat=${await encodeQuick(state)}`;
+  $('quickLink').value = link;
+  $('quickLink').hidden = false;
+  await copyText($('quickLink'));
+  if (link.length > 7000) toast('Link dibuat, tetapi sangat panjang dan bisa terpotong di sebagian aplikasi chat.');
+};
+
+/* ---------- Mode lihat (membuka link yang dibagikan) ---------- */
+let publicList = [];
+async function fetchJson(path) {
+  if (!location.protocol.startsWith('http')) throw new Error('offline');
+  const res = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+const loadPublicList = async () => { try { return cleanList(await fetchJson(LIST_PATH)); } catch (e) { return []; } };
+async function fetchShared(id) {
+  const data = sanitize(await fetchJson(familyPath(id)));
+  data.shareId = id;
+  return data;
+}
+function enterViewMode(data) {
+  viewOnly = true;
+  state = data;
+  selected = null;
+  document.body.classList.add('viewing');
+  $('viewBar').hidden = false;
+  $('title').readOnly = $('subtitle').readOnly = true;
+  $('title').placeholder = $('subtitle').placeholder = '';
+  $('vbList').hidden = publicList.length < 2;
+}
+function showPublicList() {
+  choose('Keluarga yang Dibagikan',
+    publicList.map(e => [`🌳 ${e.title || '(Tanpa nama)'}`, `${e.count} anggota`, () => location.assign(`${location.pathname}?k=${e.id}`)]),
+    'Pilih keluarga yang ingin dilihat.');
+}
+$('vbList').onclick = showPublicList;
+$('vbShare').onclick = () => {
+  const input = el('input');
+  input.value = location.href;
+  document.body.append(input);
+  copyText(input).finally(() => input.remove());
+};
+const goEditor = () => storage.flush().then(() => location.assign(location.pathname + '?edit=1'));
+$('vbOwn').onclick = goEditor;
+$('vbCopy').onclick = () => {
+  const data = JSON.parse(JSON.stringify(state));
+  viewOnly = false;
+  try {
+    if (!loadSaved()) loadLegacy();   // pastikan data lama di perangkat ini sudah dipindahkan
+    const mine = data.shareId && readIndex().list.find(f => { try { return readFamily(f.id).shareId === data.shareId; } catch (e) { return false; } });
+    if (mine && confirm('Keluarga ini sudah ada di perangkat Anda.\n\nOK = buka versi di perangkat ini\nBatal = buat salinan baru')) setActive(mine.id);
+    else {
+      if (mine) { delete data.shareId; delete data.publishedAt; }
+      const [id] = addFamilies([data]);
+      setActive(id);
+    }
+    goEditor();
+  } catch (e) { viewOnly = true; state = data; toast(FULL_MESSAGE); }
+};
+addEventListener('hashchange', () => { if (location.hash.startsWith('#lihat=')) location.reload(); });
+
+/* Mengembalikan true bila halaman dibuka dalam mode lihat */
+async function openSharedFromAddress(params) {
+  const quick = location.hash.match(/^#lihat=([A-Za-z0-9_-]+)$/);
+  const id = params.get('k');
+  if (!quick && !id) return false;
+  try {
+    if (!quick && !SHARE_ID.test(id)) throw new Error('id');
+    const data = quick ? await decodeQuick(quick[1]) : await fetchShared(id);
+    publicList = await loadPublicList();
+    enterViewMode(data);
+    return true;
+  } catch (e) {
+    setTimeout(() => toast(quick ? 'Link cepat tidak lengkap atau rusak.' : 'Keluarga dari link ini belum tersedia atau sudah dihapus. Bila baru disimpan, tunggu 1–2 menit.'), 600);
+    return false;
+  }
 }
 
 /* ---------- Mulai ----------
@@ -2153,7 +2864,25 @@ async function loadPublished() {
   } catch (e) { return false; }   // data.json tidak wajib
 }
 async function init() {
-  if (!loadSaved() && !loadLegacy() && !(await loadPublished())) selected = state.people[0].id;
+  await storage.ready();
+  const params = new URLSearchParams(location.search);
+  if (!(await openSharedFromAddress(params))) {
+    const wantsEditor = params.has('edit');
+    if (!loadSaved() && !loadLegacy()) {
+      // pengunjung baru: tampilkan keluarga yang disimpan online, bila ada
+      if (!wantsEditor) publicList = await loadPublicList();
+      let shown = false;
+      if (publicList.length) {
+        try { enterViewMode(await fetchShared(publicList[0].id)); shown = true; } catch (e) { /* lanjut ke editor */ }
+      }
+      if (!shown && (wantsEditor || !(await loadPublished()))) {
+        selected = state.people[0].id;
+        if (wantsEditor) save();
+      }
+      if (shown && publicList.length > 1) setTimeout(showPublicList, 300);
+    }
+    if (wantsEditor) window.history.replaceState(null, '', location.pathname);
+  }
   updateFamilyCount();
   $('btnUndo').disabled = true;
   renderAll();
@@ -2170,8 +2899,71 @@ async function init() {
     lastW = W; lastH = H;
   }).observe(stage);
 }
-init();
+/* Jembatan untuk modul tambahan (cloud.js dan studio.js) */
+window.App = {
+  get state() { return state; },
+  get familyId() { return familyId; },
+  get viewOnly() { return viewOnly; },
+  get isEditing() { return !!editing || !!crop || typing || !!document.querySelector('#chooseOverlay.open'); },
+  storage, sanitize, el, toast, download, loadImage, blank, readIndex, themes: THEMES, closeOverlays,
+  flushSave: () => save(),
+  /* Foto di form yang sedang terbuka, untuk editor latar */
+  async photoForBackground() {
+    if (!editing || !draftPhoto) return null;
+    if (photoSource) return photoSource;
+    const image = await loadImage(draftPhoto);
+    return image ? toSource(image) : null;
+  },
+  /* Hasil editor latar langsung dibuka di editor posisi, hanya bila form yang sama masih terbuka */
+  useBackgroundPhoto() {
+    const current = editing;
+    return canvas => {
+      if (!current || editing !== current) return;
+      photoSource = toSource(canvas); lastCrop = null;
+      openCrop(photoSource);
+    };
+  },
+  setLocked(value) {
+    locked = !!value;
+    document.body.classList.toggle('locked', locked);
+    $('title').readOnly = $('subtitle').readOnly = locked || viewOnly;
+  },
+  /* Terapkan data dari server ke keluarga yang sedang dibuka tanpa memindahkan tampilan */
+  applyRemote(data) {
+    const { shareId, publishedAt } = state;
+    state = data;
+    if (shareId && !state.shareId) Object.assign(state, { shareId, publishedAt });
+    history = []; $('btnUndo').disabled = true;   // Undo tidak boleh membatalkan perubahan orang lain
+    if (!byId(selected)) selected = null;
+    renderAll();
+    save();
+  },
+  /* Tambah keluarga baru lalu buka */
+  addAndOpen(data) {
+    if (!save()) return null;
+    const [id] = addFamilies([data]);
+    closeOverlays();
+    showFamily(id, data);
+    return id;
+  },
+  /* Baca variabel warna & font sebuah tema tanpa mengganti tampilan */
+  themeVars(theme) {
+    const body = document.body, current = body.dataset.theme, kid = body.classList.contains('kid');
+    body.dataset.theme = theme;
+    body.classList.toggle('kid', !!STICKERS[theme]);
+    const css = getComputedStyle(body), out = {};
+    ['bg', 'panel', 'card', 'text', 'muted', 'accent', 'on-accent', 'border', 'line', 'font', 'title-font', 'head1', 'head2', 'title-color', 'title-stroke', 'sub-color']
+      .forEach(n => { out[n] = css.getPropertyValue('--' + n).trim(); });
+    body.dataset.theme = current;
+    body.classList.toggle('kid', kid);
+    return out;
+  }
+};
+init().then(() => dispatchEvent(new CustomEvent('ft:ready')));
 })();
 </script>
+<script src="cloud.js"></script>
+<script src="studio.js"></script>
+<script src="bg.js"></script>
 </body>
 </html>

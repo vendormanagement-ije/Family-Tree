@@ -1,0 +1,9 @@
+Folder ini berisi silsilah yang disimpan online.
+
+- <id>.json   = satu keluarga (dibuka lewat link ?k=<id>)
+- daftar.json = daftar keluarga yang tampil untuk pengunjung halaman utama
+
+File dibuat otomatis oleh tombol Bagikan > "Simpan online sekarang",
+atau diunduh lewat "Tanpa token: unggah file secara manual" lalu diunggah ke sini.
+
+PERHATIAN: semua isi folder ini (nama, tahun, foto) bisa dilihat publik.
