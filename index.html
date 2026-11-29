@@ -275,7 +275,8 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
   .toolbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:9.5px}
   .toolbar button .ic{font-size:13px}
   .toolbar .long{display:none}
-  body[data-theme] header #title{font-size:24px;-webkit-text-stroke-width:4px}
+  body[data-theme] header #title{font-size:24px}
+  body.kid header #title{-webkit-text-stroke-width:4px}   /* garis tepi hanya untuk tema anak */
   body[data-theme] header #subtitle{font-size:16px;line-height:1.2}
 }
 /* HP sangat kecil */
@@ -287,7 +288,8 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
 /* HP posisi mendatar: header dipadatkan agar pohon tetap luas */
 @media (max-height:500px){
   header{padding-top:4px;padding-bottom:4px;gap:2px}
-  body[data-theme] header #title{font-size:20px;line-height:1.2;-webkit-text-stroke-width:4px}
+  body[data-theme] header #title{font-size:20px;line-height:1.2}
+  body.kid header #title{-webkit-text-stroke-width:4px}
   body[data-theme] header #subtitle{display:none}
   .deco{visibility:hidden}
   .hint{display:none}
