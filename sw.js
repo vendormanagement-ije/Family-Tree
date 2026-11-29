@@ -1,12 +1,13 @@
 /* Agar aplikasi bisa dibuka tanpa internet.
    Berkas aplikasi: ambil dari jaringan dulu (supaya pembaruan langsung terpakai), cadangan dari cache.
    Data keluarga yang dipublikasikan dan permintaan ke Google/GitHub tidak pernah disimpan di cache. */
-const CACHE = 'family-tree-v2';
+const CACHE = 'family-tree-v3';
 const MODELS = 'ft-models-v1';   // komponen AI disimpan terpisah agar tidak diunduh ulang saat aplikasi diperbarui
-const SHELL = ['./', 'index.html', 'extra.css', 'cloud.js', 'studio.js', 'bg.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const SHELL = ['./', 'index.html', 'extra.css', 'cloud.js', 'studio.js', 'bg.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  // satu berkas yang hilang tidak boleh menggagalkan seluruh mode offline
+  event.waitUntil(caches.open(CACHE).then(cache => Promise.allSettled(SHELL.map(url => cache.add(url)))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
