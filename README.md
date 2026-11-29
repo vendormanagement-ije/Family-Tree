@@ -7,6 +7,7 @@ Halaman pembuat silsilah keluarga. Cukup satu file `index.html`, tanpa instalasi
 - Susun pohon dari satu kotak: tambah ke atas, bawah, kiri, dan kanan.
 - Tombol **+** langsung membuat kotak kosong. Foto, nama, posisi, dan tahun bisa diisi belakangan.
 - Pilihan **2 pasang Kakek–Nenek** (pihak Ayah dan pihak Ibu).
+- **Foto dummy** siluet untuk kotak tanpa foto. Bentuknya mengikuti posisi (kakek, nenek, ayah, ibu, anak, bayi), warna dan aksesorinya mengikuti tema. Bila posisi tidak menunjukkan jenisnya (misalnya "Anak" atau "Adik"), siluet bisa dipilih di form **Edit**.
 - Menyimpan **beberapa keluarga** (Keluarga A, B, C, dan seterusnya).
 - Tema umum: Klasik, Modern, Gelap, Alam, Sakura, Laut, Royal.
 - Tema anak: Mobil JDM, Binatang, Dinosaurus, Super Hero, Tim GTA, Stroberi, Mobil Rally, Konstruksi, Barbie.

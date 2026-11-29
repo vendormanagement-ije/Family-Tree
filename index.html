@@ -138,6 +138,11 @@ body .card .name.empty{font-family:var(--font);font-size:13px;font-weight:400;fo
 .modal h2{font-size:18px;text-align:center}
 .photo-row{display:flex;flex-direction:column;align-items:center;gap:8px}
 .photo-row .avatar{cursor:pointer}
+#dummyField[hidden]{display:none}
+#dummyList{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.dummy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-family:inherit;font-size:10px;cursor:pointer;min-width:0;white-space:nowrap}
+.dummy i{width:40px;height:40px;border-radius:50%;background:center/cover no-repeat}
+.dummy[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);font-weight:700}
 .field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .field input,.field select,select.btn{padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text)}
 .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
@@ -313,6 +318,10 @@ legend{font-size:12px;font-weight:700;padding:0 6px}
         <button type="button" class="btn" id="btnPhoto">📷 Pilih Foto</button>
         <button type="button" class="btn" id="btnNoPhoto">Hapus Foto</button>
       </div>
+    </div>
+    <div class="field" id="dummyField">
+      <span>Foto dummy (dipakai bila tanpa foto)</span>
+      <div id="dummyList" role="radiogroup" aria-label="Pilihan foto dummy"></div>
     </div>
     <label class="field">Nama<input id="fName" maxlength="60" autocomplete="off" placeholder="Nama lengkap"></label>
     <div class="field" id="roleField">
@@ -692,6 +701,191 @@ const STICKERS = (() => {
   }));
 })();
 
+/* ===== FOTO DUMMY: siluet sesuai posisi di keluarga, warna & aksesori sesuai tema ===== */
+const DUMMY = (() => {
+  const TYPES = { kakek: 'Kakek', nenek: 'Nenek', pria: 'Pria', wanita: 'Wanita', anaklk: 'Anak laki', anakpr: 'Anak pr.', bayi: 'Bayi', netral: 'Netral' };
+
+  /* Tebak jenis siluet dari tulisan posisi. Urutan penting: "Kakek pihak Ibu" tetap kakek. */
+  function typeFromRole(role) {
+    const r = String(role || '').toLowerCase();
+    const has = words => new RegExp(`\\b(${words})\\b`).test(r);
+    if (has('eyang putri|mbah putri')) return 'nenek';
+    if (has('eyang kakung|mbah kakung')) return 'kakek';
+    const first = r.match(/\b(kakek|nenek|opa|oma|buyut|eyang|mbah|datuk)\b/);
+    if (first) return ['nenek', 'oma'].includes(first[1]) || has('nenek|perempuan|wanita') ? 'nenek' : 'kakek';
+    if (has('bayi|cicit')) return 'bayi';
+    const female = has('perempuan|wanita|cewek|putri'), male = has('laki|laki-laki|pria|cowok|putra');
+    if (has('anak|cucu|keponakan|putra|putri')) return female ? 'anakpr' : male ? 'anaklk' : 'netral-anak';
+    if (female || has('ibu|istri|mama|mami|bunda|umi|bibi|tante|bude|bulik')) return 'wanita';
+    if (male || has('ayah|suami|papa|papi|bapak|abi|paman|om|pakde|paklik')) return 'pria';
+    return 'netral';
+  }
+
+  /* [latar atas, latar bawah, siluet, wajah, aksen 1, aksen 2] */
+  const COLORS = {
+    klasik: ['#f7ecd6', '#e5cfa6', '#7a5330', '#b78d63', '#8b5a2b', '#fffaf0'],
+    modern: ['#e8f0ff', '#c8dafc', '#33528f', '#7e9bd1', '#2563eb', '#ffffff'],
+    gelap: ['#28344a', '#161d2b', '#7dd7e8', '#4a8798', '#22d3ee', '#0f1218'],
+    alam: ['#e6f3da', '#c3dfae', '#3d6335', '#7da56d', '#3f7d3a', '#fbfdf9'],
+    sakura: ['#ffeef4', '#ffcfdf', '#9c3f62', '#d9809f', '#ff8fb3', '#ffffff'],
+    laut: ['#e0f6fa', '#b0e0ea', '#12606f', '#4fa3b5', '#0e7c91', '#ffffff'],
+    royal: ['#2f3a73', '#1a2150', '#d9b44a', '#9a8142', '#f2d67a', '#222b55'],
+    jdm: ['#eafff2', '#bdeed3', '#14543a', '#4f9c78', '#0f8a4b', '#ffffff'],
+    hewan: ['#fff0f7', '#ffc9e1', '#a4426f', '#e08bb2', '#e8488f', '#ffffff'],
+    dino: ['#f3f9d9', '#cfe59a', '#4a6a24', '#8aa95a', '#6fae35', '#f2a33c'],
+    hero: ['#e3eeff', '#a9c8ff', '#1d2f7a', '#6177bd', '#e0262e', '#ffe027'],
+    gta: ['#ffb07a', '#8b3fa0', '#241a3d', '#5d4a85', '#ff8a1f', '#2ee6d6'],
+    stroberi: ['#fff2ee', '#ffc9c2', '#9c2433', '#d9707c', '#e5323f', '#4caf50'],
+    rally: ['#eaf2ff', '#b6cff5', '#12315f', '#5476ad', '#e8590c', '#ffd60a'],
+    proyek: ['#fff8d6', '#ffe58a', '#4a3d12', '#8f7c3c', '#ffc400', '#ff7a1f'],
+    barbie: ['#fff0f9', '#ffb8e0', '#a3156a', '#e06bb0', '#e0218a', '#ffd23f']
+  };
+  const HAIR = '#f1eee8';   // rambut putih untuk kakek & nenek
+  const LIGHT = '#ffffff';
+
+  const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+  const circle = (x, y, r, fill, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+  const oval = (x, y, rx, ry, fill, extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+  const rect = (x, y, w, h, r, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
+  const stroke = (d, color, w) => path(d, 'none', `stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
+  const star = (x, y, s, fill) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -20L5.9 -6.5L20 -5.5L9.5 4.5L12.5 19L0 11.5L-12.5 19L-9.5 4.5L-20 -5.5L-5.9 -6.5Z" fill="${fill}"/>`;
+  const heart = (x, y, s, fill) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 18C-30 -2 -20 -24 -8 -20Q-2 -18 0 -11Q2 -18 8 -20C20 -24 30 -2 0 18Z" fill="${fill}"/>`;
+
+  /* Bentuk dasar siluet. cy = tengah kepala, rx/ry = ukuran kepala */
+  function figure(type, dark, mid) {
+    const child = type === 'anaklk' || type === 'anakpr' || type === 'netral-anak';
+    const h = type === 'bayi' ? { cy: 102, rx: 45, ry: 43 } : child ? { cy: 94, rx: 39, ry: 39 } : { cy: 86, rx: 37, ry: 42 };
+    const { cy, rx, ry } = h, top = cy - ry;
+    let back = '', front = '', face = '';
+    const shoulders = type === 'bayi' ? 'M56 200Q60 156 100 154Q140 156 144 200Z'
+      : child ? 'M46 200Q48 144 100 142Q152 144 154 200Z' : 'M28 200Q32 134 100 130Q168 134 172 200Z';
+    const neck = rect(87, cy + ry - 12, 26, 24, 8, mid);
+    const head = oval(100, cy, rx, ry, mid);
+    const ears = circle(100 - rx, cy + 4, 7, mid) + circle(100 + rx, cy + 4, 7, mid);
+    const glasses = stroke(`M${100 - 25} ${cy}a11 10 0 1 0 22 0a11 10 0 1 0 -22 0M${100 + 3} ${cy}a11 10 0 1 0 22 0a11 10 0 1 0 -22 0M97 ${cy - 2}Q100 ${cy - 5} 103 ${cy - 2}`, LIGHT, 3.2);
+    const eyes = circle(86, cy + 2, 4, dark) + circle(114, cy + 2, 4, dark);
+    const smile = stroke(`M89 ${cy + 19}Q100 ${cy + 27} 111 ${cy + 19}`, dark, 3.5);
+
+    if (type === 'kakek') {   // botak di atas, rambut samping putih, kumis tebal, kacamata
+      front = path(`M${100 - rx - 3} ${cy + 10}Q${100 - rx - 8} ${cy - 26} ${100 - rx + 12} ${cy - 28}Q${100 - rx + 4} ${cy - 12} ${100 - rx + 6} ${cy + 8}ZM${100 + rx + 3} ${cy + 10}Q${100 + rx + 8} ${cy - 26} ${100 + rx - 12} ${cy - 28}Q${100 + rx - 4} ${cy - 12} ${100 + rx - 6} ${cy + 8}Z`, HAIR);
+      face = stroke(`M76 ${cy - 17}Q86 ${cy - 23} 96 ${cy - 16}M104 ${cy - 16}Q114 ${cy - 23} 124 ${cy - 17}`, HAIR, 5) + glasses + eyes +
+        path(`M100 ${cy + 15}Q86 ${cy + 8} 72 ${cy + 24}Q86 ${cy + 33} 100 ${cy + 23}Q114 ${cy + 33} 128 ${cy + 24}Q114 ${cy + 8} 100 ${cy + 15}Z`, HAIR) +
+        stroke(`M82 ${top + 15}Q100 ${top + 10} 118 ${top + 15}`, dark, 2.5);
+    } else if (type === 'nenek') {   // rambut putih disanggul, kacamata, kalung
+      back = circle(100, top - 3, 19, HAIR) + oval(100, cy - 4, rx + 8, ry + 3, HAIR) + stroke(`M89 ${top - 8}Q100 ${top - 17} 111 ${top - 8}`, mid, 3);
+      front = path(`M${100 - rx} ${cy - 6}Q${100 - rx + 2} ${top - 4} 100 ${top - 2}Q${100 + rx - 2} ${top - 4} ${100 + rx} ${cy - 6}Q${100 + 18} ${cy - 30} 100 ${cy - 24}Q${100 - 18} ${cy - 14} ${100 - rx} ${cy - 6}Z`, HAIR);
+      face = glasses + eyes + smile + [78, 89, 100, 111, 122].map((x, i) => circle(x, cy + ry + [12, 19, 22, 19, 12][i], 4.2, HAIR)).join('');
+    } else if (type === 'pria') {   // rambut pendek, kerah kemeja dan dasi
+      back = ears;
+      front = path(`M${100 - rx - 3} ${cy - 2}Q${100 - rx - 8} ${top - 12} 104 ${top - 9}Q${100 + rx + 10} ${top - 4} ${100 + rx + 2} ${cy - 2}Q${100 + rx - 4} ${cy - 22} ${100 + 20} ${cy - 24}Q96 ${cy - 14} ${100 - rx + 6} ${cy - 20}Z`, dark);
+      face = eyes + smile + path('M80 134L100 150L120 134L113 130L100 140L87 130Z', LIGHT) + path('M96 148H104L109 188L100 198L91 188Z', LIGHT);
+    } else if (type === 'wanita') {   // rambut panjang tergerai
+      back = path(`M${100 - rx - 14} 168Q${100 - rx - 18} ${top - 12} 100 ${top - 10}Q${100 + rx + 18} ${top - 12} ${100 + rx + 14} 168Q130 156 122 166H78Q70 156 ${100 - rx - 14} 168Z`, dark);
+      front = path(`M${100 - rx - 1} ${cy + 4}Q${100 - rx - 2} ${top - 4} 100 ${top - 4}Q${100 + rx + 2} ${top - 4} ${100 + rx + 1} ${cy + 4}Q${100 + 26} ${cy - 20} ${100 + 8} ${cy - 29}Q${100 - 8} ${cy - 10} ${100 - rx - 1} ${cy + 4}Z`, dark);
+      face = eyes + stroke(`M80 ${cy - 3}L76 ${cy - 7}M120 ${cy - 3}L124 ${cy - 7}`, dark, 3) + smile + stroke('M82 134Q100 160 118 134', LIGHT, 4) + circle(100, 148, 5, LIGHT);
+    } else if (type === 'anaklk') {   // jambul, kaus
+      back = ears;
+      front = path(`M${100 - rx - 2} ${cy - 4}Q${100 - rx - 2} ${top - 6} 92 ${top - 5}L90 ${top - 19}L102 ${top - 8}L113 ${top - 20}L115 ${top - 5}Q${100 + rx + 5} ${top + 2} ${100 + rx + 2} ${cy - 4}L${100 + 24} ${cy - 22}L${100 + 14} ${cy - 13}L100 ${cy - 25}L86 ${cy - 13}L76 ${cy - 22}Z`, dark);
+      face = eyes + smile + stroke('M84 146Q100 158 116 146', LIGHT, 5) + star(100, 178, .5, LIGHT);
+    } else if (type === 'anakpr') {   // kuncir dua dengan pita
+      const bow = x => path(`M${x} ${cy - 18}l-13 -9v18zM${x} ${cy - 18}l13 -9v18z`, LIGHT) + circle(x, cy - 18, 4.5, mid);
+      back = oval(100 - rx - 12, cy + 12, 16, 30, dark, `transform="rotate(14 ${100 - rx - 12} ${cy + 12})"`) + oval(100 + rx + 12, cy + 12, 16, 30, dark, `transform="rotate(-14 ${100 + rx + 12} ${cy + 12})"`);
+      front = path(`M${100 - rx - 2} ${cy}Q${100 - rx - 3} ${top - 8} 100 ${top - 6}Q${100 + rx + 3} ${top - 8} ${100 + rx + 2} ${cy}Q${100 + 20} ${cy - 14} 100 ${cy - 19}Q${100 - 20} ${cy - 14} ${100 - rx - 2} ${cy}Z`, dark);
+      face = bow(100 - rx - 1) + bow(100 + rx + 1) + eyes + smile + heart(100, 176, .55, LIGHT);
+    } else if (type === 'bayi') {   // jambul ikal dan dot
+      back = ears;
+      front = stroke(`M101 ${top + 2}Q86 ${top - 18} 103 ${top - 19}Q117 ${top - 17} 107 ${top - 7}`, dark, 6);
+      face = eyes + circle(76, cy + 15, 6, LIGHT, 'opacity=".55"') + circle(124, cy + 15, 6, LIGHT, 'opacity=".55"') +
+        oval(100, cy + 22, 17, 12, LIGHT) + circle(100, cy + 22, 6, dark) + stroke(`M90 ${cy + 31}Q100 ${cy + 44} 110 ${cy + 31}`, LIGHT, 4);
+    } else {   // netral (dewasa atau anak, bila jenis tidak diketahui)
+      back = ears;
+      front = path(`M${100 - rx - 1} ${cy - 5}Q${100 - rx} ${top - 8} 100 ${top - 6}Q${100 + rx} ${top - 8} ${100 + rx + 1} ${cy - 5}Q100 ${cy - 34} ${100 - rx - 1} ${cy - 5}Z`, dark);
+      face = eyes + smile;
+    }
+    return { ...h, top, type, back, body: path(shoulders, dark) + neck, head, front, face };
+  }
+
+  /* Latar dan aksesori khas tema: { bg, behind, front } */
+  function decorate(theme, f, c) {
+    const [, , dark, , a, b] = c;
+    const { cy, rx, top, type } = f;
+    const female = ['nenek', 'wanita', 'anakpr'].includes(type);
+    let bg = '', behind = '', front = '';
+    const badge = shape => circle(146, 172, 17, b, `stroke="${a}" stroke-width="4"`) + shape;
+    switch (theme) {
+      case 'klasik': bg = circle(100, 100, 88, 'none', `stroke="${a}" stroke-width="2" stroke-dasharray="3 7"`); break;
+      case 'modern': bg = circle(168, 34, 46, b, 'opacity=".55"') + circle(24, 166, 34, b, 'opacity=".45"'); break;
+      case 'gelap': bg = [[28, 40], [170, 52], [40, 118], [164, 122], [152, 20]].map(([x, y]) => circle(x, y, 3, a)).join(''); break;
+      case 'alam': bg = [[32, 62, -35], [170, 74, 35], [40, 138, -60], [164, 144, 60]].map(([x, y, r]) => oval(x, y, 9, 20, a, `opacity=".45" transform="rotate(${r} ${x} ${y})"`)).join(''); break;
+      case 'sakura': {
+        const flower = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${[0, 72, 144, 216, 288].map(r => oval(0, -11, 8, 11, a, `transform="rotate(${r})"`)).join('')}${circle(0, 0, 6, '#ffe27a')}</g>`;
+        bg = flower(30, 48, .8) + flower(172, 118, .65) + flower(34, 140, .5); front = flower(100 + rx - 4, top + 14, .8); break;
+      }
+      case 'laut': bg = stroke('M0 150Q25 132 50 150T100 150T150 150T200 150M0 172Q25 154 50 172T100 172T150 172T200 172', a, 7) + circle(34, 52, 8, b) + circle(52, 34, 4, b); break;
+      case 'royal': bg = star(32, 52, .55, a) + star(170, 62, .4, a) + star(158, 28, .28, a); front = badge(path('M135 179L133 164L141 171L146 160L151 171L159 164L157 179Z', a)); break;
+      case 'jdm':
+        bg = path('M0 22H200V38H0Z', a, 'opacity=".25"') + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => rect(i * 20, i % 2 ? 22 : 30, 20, 8, 0, a, 'opacity=".45"')).join('');
+        front = stroke('M54 168L78 200M70 160L100 200', b, 7) + badge(circle(146, 172, 8, 'none', `stroke="${dark}" stroke-width="5"`) + circle(146, 172, 2.5, a)); break;
+      case 'rally':
+        bg = path('M-10 70L60 -10H90L20 70ZM150 210L210 140V180L180 210Z', a, 'opacity=".5"');
+        behind = stroke(`M${100 - rx - 6} ${cy}Q${100 - rx - 4} ${top - 16} 100 ${top - 14}Q${100 + rx + 4} ${top - 16} ${100 + rx + 6} ${cy}`, a, 9);
+        front = rect(100 - rx - 13, cy - 8, 15, 30, 6, a) + rect(100 + rx - 2, cy - 8, 15, 30, 6, a) + stroke(`M${100 - rx - 6} ${cy + 18}Q${100 - rx} ${cy + 40} 82 ${cy + 34}`, dark, 4) + circle(83, cy + 34, 5, b) +
+          badge([0, 1, 2].flatMap(i => [0, 1, 2].filter(j => (i + j) % 2 === 0).map(j => rect(137 + i * 6, 163 + j * 6, 6, 6, 0, dark))).join('')); break;
+      case 'hewan': {
+        const ear = (x, tilt) => `<g transform="rotate(${tilt} ${x} ${top + 6})">${oval(x, top - 12, 12, 27, b, `stroke="${a}" stroke-width="3"`)}${oval(x, top - 10, 5, 17, '#ffb3d1')}</g>`;
+        bg = heart(30, 58, .5, a) + heart(172, 98, .42, a) + heart(40, 138, .3, a);
+        behind = ear(74, -18) + ear(126, 18); front = stroke(`M${100 - rx + 6} ${top + 10}Q100 ${top - 10} ${100 + rx - 6} ${top + 10}`, a, 6) + stroke(`M62 ${cy + 14}L42 ${cy + 10}M62 ${cy + 21}L43 ${cy + 25}M138 ${cy + 14}L158 ${cy + 10}M138 ${cy + 21}L157 ${cy + 25}`, a, 3); break;
+      }
+      case 'dino':
+        bg = [[30, 60], [170, 88], [34, 132]].map(([x, y]) => oval(x, y + 6, 7, 8, a, 'opacity=".55"') + circle(x - 8, y - 6, 4, a, 'opacity=".55"') + circle(x, y - 10, 4, a, 'opacity=".55"') + circle(x + 8, y - 6, 4, a, 'opacity=".55"')).join('');
+        behind = path(`M${100 - rx - 18} 150Q${100 - rx - 18} ${top - 14} 100 ${top - 14}Q${100 + rx + 18} ${top - 14} ${100 + rx + 18} 150Z`, a) +
+          [-42, -21, 0, 21, 42].map(x => path(`M${100 + x - 10} ${top - 6 + Math.abs(x) * .32}L${100 + x + x * .18} ${top - 31 + Math.abs(x) * .42}L${100 + x + 10} ${top - 6 + Math.abs(x) * .32}Z`, b)).join('');
+        front = circle(76, top + 1, 8, '#fff') + circle(77, top + 2, 4, '#1f2b14') + circle(124, top + 1, 8, '#fff') + circle(123, top + 2, 4, '#1f2b14'); break;
+      case 'hero':
+        bg = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(r => path('M100 100L92 -20H108Z', '#ffffff', `opacity=".55" transform="rotate(${r} 100 100)"`)).join('');
+        behind = path('M52 142Q14 164 6 205H194Q186 164 148 142Z', a);
+        front = path(`M${100 - rx} ${cy - 10}Q82 ${cy - 22} 100 ${cy - 7}Q118 ${cy - 22} ${100 + rx} ${cy - 10}Q${100 + rx - 2} ${cy + 15} 117 ${cy + 13}Q106 ${cy + 12} 100 ${cy + 4}Q94 ${cy + 12} 83 ${cy + 13}Q${100 - rx + 2} ${cy + 15} ${100 - rx} ${cy - 10}Z`, a, 'opacity=".95"') +
+          [86, 114].map(x => oval(x, cy + 1, 9, 6.5, '#fff') + circle(x, cy + 1.5, 3.4, dark)).join('') + badge(star(146, 172, .55, a)); break;
+      case 'gta':
+        bg = circle(100, 96, 62, '#ffd36b', 'opacity=".75"') + path('M0 150H20V118H40V140H56V104H72V150H132V112H150V132H168V96H186V150H200V200H0Z', dark, 'opacity=".45"');
+        front = path(`M${100 - rx + 5} ${cy - 8}H97Q96 ${cy + 13} 83 ${cy + 13}Q${100 - rx + 7} ${cy + 12} ${100 - rx + 5} ${cy - 8}ZM103 ${cy - 8}H${100 + rx - 5}Q${100 + rx - 7} ${cy + 12} 117 ${cy + 13}Q104 ${cy + 13} 103 ${cy - 8}Z`, '#14101f') + stroke(`M96 ${cy - 6}H104`, '#14101f', 4) + stroke(`M75 ${cy - 3}L83 ${cy + 5}M110 ${cy - 3}L118 ${cy + 5}`, b, 3) +
+          (['kakek', 'pria', 'anaklk'].includes(type) ? path(`M${100 - rx - 2} ${top + 18}Q${100 - rx} ${top - 13} 100 ${top - 11}Q${100 + rx} ${top - 13} ${100 + rx + 2} ${top + 18}Z`, a) + path(`M${100 + rx - 12} ${top + 9}H${100 + rx + 24}Q${100 + rx + 22} ${top + 22} ${100 + rx - 6} ${top + 18}Z`, a) : '') +
+          stroke('M78 150Q100 186 122 150', b, 4); break;
+      case 'stroberi': {
+        const berry = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${path('M0 20Q-22 6 -20 -8Q-16 -20 0 -12Q16 -20 20 -8Q22 6 0 20Z', a)}${path('M0 -11L-13 -18L-3 -17L0 -25L3 -17L13 -18Z', b)}${[[-8, -2], [7, -3], [0, 7]].map(([i, j]) => circle(i, j, 2, '#ffe9a8')).join('')}</g>`;
+        bg = berry(30, 56, .85) + berry(170, 92, .65) + berry(36, 136, .5);
+        front = path(`M100 ${top + 12}L${100 - 34} ${top + 6}L${100 - 15} ${top}L${100 - 24} ${top - 18}L100 ${top - 5}L${100 + 24} ${top - 18}L${100 + 15} ${top}L${100 + 34} ${top + 6}Z`, b) + stroke(`M100 ${top - 3}Q102 ${top - 16} 112 ${top - 21}`, '#2e7d32', 5) + berry(146, 173, .85); break;
+      }
+      case 'proyek':
+        bg = path('M0 160L40 120H62L0 182ZM138 200L200 138V160L160 200Z', dark, 'opacity=".18"');
+        front = path(`M${100 - rx - 1} ${top + 20}Q${100 - rx + 1} ${top - 18} 100 ${top - 18}Q${100 + rx - 1} ${top - 18} ${100 + rx + 1} ${top + 20}Z`, a) + rect(100 - rx - 11, top + 17, rx * 2 + 22, 10, 5, a, `stroke="${dark}" stroke-width="2.5"`) + rect(93, top - 23, 14, 27, 5, '#ffe266') +
+          path('M56 158L78 142L90 200H52ZM144 158L122 142L110 200H148Z', b) + stroke('M56 178H85M115 178H144', '#fff6c2', 7); break;
+      case 'barbie': {
+        const spark = (x, y, s) => path(`M${x} ${y - 12 * s}Q${x + 2 * s} ${y - 2 * s} ${x + 12 * s} ${y}Q${x + 2 * s} ${y + 2 * s} ${x} ${y + 12 * s}Q${x - 2 * s} ${y + 2 * s} ${x - 12 * s} ${y}Q${x - 2 * s} ${y - 2 * s} ${x} ${y - 12 * s}Z`, '#fff');
+        bg = spark(32, 56, 1.1) + spark(170, 84, .85) + spark(40, 138, .6) + spark(158, 30, .6);
+        front = female ? path(`M72 ${top + 6}L76 ${top - 19}L88 ${top - 5}L100 ${top - 27}L112 ${top - 5}L124 ${top - 19}L128 ${top + 6}Q100 ${top - 3} 72 ${top + 6}Z`, b, `stroke="${a}" stroke-width="3"`) + circle(100, top - 8, 4.5, a) + badge(heart(146, 171, .55, a))
+          : badge(heart(146, 171, .55, a)); break;
+      }
+    }
+    return { bg, behind, front };
+  }
+
+  const cache = new Map();
+  function url(type, theme) {
+    const key = type + '|' + theme;
+    if (!cache.has(key)) {
+      const c = COLORS[theme] || COLORS.klasik;
+      const f = figure(type, c[2], c[3]);
+      const d = decorate(theme, f, c);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>` +
+        `<rect width="200" height="200" fill="url(#g)"/>${d.bg}<g transform="translate(100 112) scale(.9) translate(-100 -104)">${d.behind}${f.back}${f.body}${f.head}${f.front}${f.face}${d.front}</g></svg>`;
+      cache.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+    }
+    return cache.get(key);
+  }
+  return { TYPES, typeFromRole, url };
+})();
+
 (() => {
 'use strict';
 const CW = 170, CH = 200, UX = 210, UY = 290;   // ukuran kotak & jarak grid
@@ -702,7 +896,7 @@ const $ = id => document.getElementById(id);
 const stage = $('stage'), world = $('world'), cardsEl = $('cards'), linesEl = $('lines');
 
 const uid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const newPerson = (x, y, d = {}) => ({ id: uid(), x, y, name: d.name || '', role: d.role || '', years: d.years || '', photo: d.photo || '' });
+const newPerson = (x, y, d = {}) => ({ id: uid(), x, y, name: d.name || '', role: d.role || '', years: d.years || '', photo: d.photo || '', avatar: d.avatar || '' });
 const blank = (theme = 'klasik') => ({ title: 'Keluarga Besar Kami', subtitle: 'Silsilah Keluarga', theme, people: [newPerson(0, 0)], links: [] });
 
 let state = blank();
@@ -721,7 +915,8 @@ function sanitize(raw) {
     return {
       id, x: Number(p.x) || 0, y: Math.round(Number(p.y) || 0),
       name: str(p.name, 60), role: str(p.role, 40), years: str(p.years, 30),
-      photo: /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.photo) ? p.photo : ''
+      photo: /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.photo) ? p.photo : '',
+      avatar: Object.hasOwn(DUMMY.TYPES, p.avatar) ? p.avatar : ''
     };
   });
   const links = (Array.isArray(raw.links) ? raw.links : [])
@@ -1011,10 +1206,11 @@ function buildLines() {
 }
 
 /* ---------- Tampilan ---------- */
-const initials = name => name.trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '👤';
-function paintAvatar(el, photo, name) {
-  el.style.backgroundImage = photo ? `url("${photo}")` : '';
-  el.textContent = photo ? '' : initials(name);
+/* Siluet yang dipakai bila tidak ada foto: pilihan manual, atau ditebak dari posisi */
+const dummyType = p => p.avatar || DUMMY.typeFromRole(p.role);
+const photoOf = p => p.photo || DUMMY.url(dummyType(p), state.theme);
+function paintAvatar(el, p) {
+  el.style.backgroundImage = `url("${photoOf(p)}")`;
 }
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -1043,7 +1239,7 @@ function render() {
     card.style.left = p.x * UX + 'px';
     card.style.top = p.y * UY + 'px';
     const av = el('div', 'avatar');
-    paintAvatar(av, p.photo, p.name);
+    paintAvatar(av, p);
     const role = el('div', 'role');
     if (p.role) role.append(el('span', '', p.role));
     card.append(av, el('div', p.name ? 'name' : 'name empty', p.name || 'Belum diisi'), role, el('div', 'years', p.years));
@@ -1262,7 +1458,7 @@ $('actionbar').addEventListener('click', e => {
 const ROLE_GROUPS = [
   ['Orang tua & leluhur', ['Buyut', 'Kakek', 'Nenek', 'Ayah', 'Ibu', 'Mertua']],
   ['Pasangan', ['Suami', 'Istri']],
-  ['Anak & keturunan', ['Anak', 'Anak ke-1', 'Anak ke-2', 'Anak ke-3', 'Menantu', 'Cucu', 'Cicit']],
+  ['Anak & keturunan', ['Anak', 'Anak ke-1', 'Anak ke-2', 'Anak ke-3', 'Anak Laki-laki', 'Anak Perempuan', 'Menantu', 'Cucu', 'Cucu Laki-laki', 'Cucu Perempuan', 'Cicit', 'Bayi']],
   ['Saudara & kerabat', ['Kakak', 'Adik', 'Ipar', 'Paman', 'Bibi', 'Keponakan', 'Sepupu']]
 ];
 const roleInput = $('fRole'), roleList = $('roleList');
@@ -1334,7 +1530,7 @@ roleList.addEventListener('click', e => {
     roleInput.select();
     return;
   }
-  if (o.dataset.value) roleInput.value = o.dataset.value;
+  if (o.dataset.value) { roleInput.value = o.dataset.value; refreshPreview(); }
   closeRoles();
   quietKeyboard();
 });
@@ -1350,7 +1546,7 @@ roleInput.addEventListener('keydown', e => {
   } else if (!roleList.hidden && e.key === 'Enter') {
     e.preventDefault();
     const o = roleList.querySelector('.option.active');
-    if (o) roleInput.value = o.dataset.value;
+    if (o) { roleInput.value = o.dataset.value; refreshPreview(); }
     closeRoles();
   } else if (!roleList.hidden && e.key === 'Escape') {
     e.stopPropagation();
@@ -1498,7 +1694,26 @@ function closeOverlays() {
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeOverlays));
 
 /* ---------- Form tambah / edit ---------- */
-let editing = null, draftPhoto = '';
+let editing = null, draftPhoto = '', draftAvatar = '';
+/* Perbarui pratinjau besar dan deretan pilihan siluet sesuai isian form */
+function refreshPreview() {
+  const auto = DUMMY.typeFromRole($('fRole').value);
+  paintAvatar($('preview'), { photo: draftPhoto, avatar: draftAvatar, role: $('fRole').value });
+  $('dummyField').hidden = !!draftPhoto;
+  $('btnNoPhoto').hidden = !draftPhoto;
+  $('btnNoPhoto').style.display = draftPhoto ? '' : 'none';
+  $('dummyList').replaceChildren(...[['', 'Otomatis'], ...Object.entries(DUMMY.TYPES)].map(([type, label]) => {
+    const b = el('button', 'dummy');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(draftAvatar === type));
+    const icon = el('i');
+    icon.style.backgroundImage = `url("${DUMMY.url(type || auto, state.theme)}")`;
+    b.append(icon, el('span', '', label));
+    b.onclick = () => { draftAvatar = type; refreshPreview(); };
+    return b;
+  }));
+}
 function openForm(id) {
   const p = byId(id);
   closeRoles();
@@ -1509,7 +1724,8 @@ function openForm(id) {
   $('fRole').value = p.role;
   $('fYears').value = p.years;
   draftPhoto = p.photo;
-  paintAvatar($('preview'), draftPhoto, p.name);
+  draftAvatar = p.avatar || '';
+  refreshPreview();
   $('overlay').classList.add('open');
   $('form').scrollTop = 0;
   // di layar sentuh keyboard tidak langsung dibuka, supaya tombol foto tetap terlihat
@@ -1520,7 +1736,7 @@ function closeForm() { $('overlay').classList.remove('open'); editing = null; }
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   if (!editing) return;
-  const data = { name: $('fName').value.trim(), role: $('fRole').value.trim(), years: $('fYears').value.trim(), photo: draftPhoto };
+  const data = { name: $('fName').value.trim(), role: $('fRole').value.trim(), years: $('fYears').value.trim(), photo: draftPhoto, avatar: draftAvatar };
   snapshot();
   const p = Object.assign(byId(editing.id), data);
   closeForm();
@@ -1528,8 +1744,8 @@ $('form').addEventListener('submit', e => {
 });
 $('btnCancel').onclick = closeForm;
 $('btnPhoto').onclick = $('preview').onclick = () => $('photoFile').click();
-$('btnNoPhoto').onclick = () => { draftPhoto = ''; paintAvatar($('preview'), '', $('fName').value); };
-$('fName').addEventListener('input', () => { if (!draftPhoto) paintAvatar($('preview'), '', $('fName').value); });
+$('btnNoPhoto').onclick = () => { draftPhoto = ''; refreshPreview(); };
+$('fRole').addEventListener('input', refreshPreview);
 
 /* Foto dipotong persegi & dikecilkan supaya hemat penyimpanan */
 $('photoFile').addEventListener('change', e => {
@@ -1546,7 +1762,7 @@ $('photoFile').addEventListener('change', e => {
     g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
     g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
     draftPhoto = c.toDataURL('image/jpeg', 0.85);
-    paintAvatar($('preview'), draftPhoto, '');
+    refreshPreview();
     URL.revokeObjectURL(url);
   };
   img.onerror = () => { URL.revokeObjectURL(url); toast('Foto tidak bisa dibaca. Gunakan JPG atau PNG.'); };
@@ -1570,6 +1786,7 @@ $('theme').addEventListener('change', e => {
   snapshot();
   state.theme = e.target.value;
   applyTheme();
+  render();   // foto dummy ikut berganti tema
   save();
 });
 $('btnUndo').onclick = undo;
@@ -1711,7 +1928,7 @@ $('dataFile').addEventListener('change', async e => {
   catch (err) { return toast('Gagal membuka file: data tidak valid.'); }
   if (!save()) return;
   // file cadangan selalu ditambahkan sebagai keluarga baru, tidak menimpa yang sudah ada
-  const untouched = state.people.length === 1 && !state.links.length && !['name', 'role', 'years', 'photo'].some(k => state.people[0][k]) && state.title === blank().title;
+  const untouched = state.people.length === 1 && !state.links.length && !['name', 'role', 'years', 'photo', 'avatar'].some(k => state.people[0][k]) && state.title === blank().title;
   const oldId = familyId;
   let ids;
   try { ids = addFamilies(backup.families); } catch (err) { return toast(FULL_MESSAGE); }
@@ -1800,11 +2017,10 @@ async function renderCanvas(maxScale = 2) {
     g.fillStyle = v('card'); g.fill();
     g.strokeStyle = v('border'); g.lineWidth = 2; g.stroke();
     const ay = y + 62;
-    const img = p.photo ? await loadImage(p.photo) : null;
+    const img = await loadImage(photoOf(p));
     g.save();
     g.beginPath(); g.arc(cx, ay, 46, 0, 7); g.fillStyle = v('bg'); g.fill(); g.clip();
     if (img) g.drawImage(img, cx - 46, ay - 46, 92, 92);
-    else text(initials(p.name), cx, ay, 80, 30, v('muted'), true);
     g.restore();
     g.beginPath(); g.arc(cx, ay, 44.5, 0, 7); g.strokeStyle = v('accent'); g.lineWidth = 3; g.stroke();
     if (art) {   // nama memakai font judul tema, sama seperti di layar
